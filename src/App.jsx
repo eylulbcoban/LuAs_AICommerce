@@ -1,0 +1,32 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
+import Sidebar from './components/layout/Sidebar';
+import ToastContainer from './components/layout/ToastContainer';
+import Dashboard from './pages/Dashboard';
+import ProductView from './pages/ProductView';
+import Reviews from './pages/Reviews';
+import Returns from './pages/Returns';
+import Campaigns from './pages/Campaigns';
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppProvider>
+        <div className="flex min-h-screen bg-[var(--color-bg)]">
+          <Sidebar />
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/product" element={<ProductView />} />
+              <Route path="/reviews" element={<Reviews />} />
+              <Route path="/returns" element={<Returns />} />
+              <Route path="/campaigns" element={<Campaigns />} />
+            </Routes>
+          </main>
+          <ToastContainer />
+        </div>
+      </AppProvider>
+    </BrowserRouter>
+  );
+}
