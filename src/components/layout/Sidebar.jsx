@@ -6,6 +6,7 @@ import {
   MessageSquareWarning,
   PackageX,
   Megaphone,
+  Globe,
   ShieldCheck,
   Menu,
   X,
@@ -17,6 +18,7 @@ const navItems = [
   { to: '/reviews', label: 'Yorum Analizi', icon: MessageSquareWarning },
   { to: '/returns', label: 'İade Riski', icon: PackageX },
   { to: '/campaigns', label: 'Kampanyalar', icon: Megaphone },
+  { to: '/url-inspect', label: 'URL Denetle', icon: Globe },
 ];
 
 export default function Sidebar() {

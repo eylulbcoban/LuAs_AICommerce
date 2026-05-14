@@ -7,6 +7,7 @@ import ProductView from './pages/ProductView';
 import Reviews from './pages/Reviews';
 import Returns from './pages/Returns';
 import Campaigns from './pages/Campaigns';
+import UrlInspect from './pages/UrlInspect';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
               <Route path="/reviews" element={<Reviews />} />
               <Route path="/returns" element={<Returns />} />
               <Route path="/campaigns" element={<Campaigns />} />
+              <Route path="/url-inspect" element={<UrlInspect />} />
             </Routes>
           </main>
           <ToastContainer />
