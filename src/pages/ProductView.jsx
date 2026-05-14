@@ -89,14 +89,9 @@ export default function ProductView() {
       {/* Product Card */}
       <div className="card p-6 mb-6 animate-fade-in-up">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Product Image Placeholder */}
-          <div className="aspect-square rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center overflow-hidden">
-            <div className="text-center">
-              <div className="w-32 h-32 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-lg">
-                <ShoppingCart size={48} className="text-white" />
-              </div>
-              <p className="text-sm text-slate-400 font-medium">Ürün Görseli</p>
-            </div>
+          {/* Product Image */}
+          <div className="aspect-square rounded-2xl bg-white border border-gray-100 flex items-center justify-center overflow-hidden hover:shadow-lg transition-shadow">
+            <img src="/tshirt.png" alt="Premium Pamuklu T-Shirt" className="w-full h-full object-cover mix-blend-multiply" />
           </div>
 
           {/* Product Info */}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -76,6 +77,7 @@ function Heatmap({ data }) {
 
 export default function Dashboard() {
   const { addToast } = useApp();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -208,26 +210,61 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* High Risk Products */}
         <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '440ms' }}>
-          <div className="px-5 py-4 border-b border-gray-100">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">Yüksek Riskli Ürünler (Top 10)</h3>
+            <span className="text-xs text-slate-500">{highRiskProducts.length} Ürün</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Ürün</th>
-                  <th>Risk</th>
-                  <th>Kategori</th>
-                  <th>Aksiyon</th>
-                </tr>
-              </thead>
-              <tbody>
-                {highRiskProducts.map((p) => (
-                  <tr key={p.id}>
-                    <td className="font-medium text-slate-800">{p.name}</td>
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <div className="progress-bar w-16">
+          <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto">
+            {highRiskProducts.map((p) => {
+              // Map images based on product ID to match the exact item
+              const imageMap = {
+                'P001': '/tshirt.png',
+                'P003': '/yogamat.png',
+                'P005': '/jean.png',
+                'P007': '/shoes.png',
+                'P009': '/hoodie.png',
+                'P017': '/shorts.png',
+                'P020': '/bedding.png',
+                'P021': '/trenchcoat.png',
+                'P025': '/sportsbra.png'
+              };
+              
+              let imageSrc = imageMap[p.id] || '/tshirt.png';
+
+              // Generate random stars for realistic look
+              const stars = Math.max(1, Math.floor(5 - (p.riskScore / 25)));
+              
+              return (
+                <div key={p.id} className="flex gap-4 p-4 rounded-xl border border-gray-100 bg-white hover:shadow-md transition-shadow">
+                  {/* Product Image */}
+                  <div className="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
+                    <img src={imageSrc} alt={p.name} className="w-full h-full object-cover mix-blend-multiply" />
+                  </div>
+                  
+                  {/* Product Info */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <h4 className="font-bold text-slate-900 truncate">{p.name}</h4>
+                        <span className="badge badge-neutral shrink-0">{p.category}</span>
+                      </div>
+                      
+                      {/* Stars & Reviews */}
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <div className="flex">
+                          {[1, 2, 3, 4, 5].map(s => (
+                            <svg key={s} width="12" height="12" viewBox="0 0 24 24" fill={s <= stars ? '#fbbf24' : 'none'} stroke={s <= stars ? '#fbbf24' : '#cbd5e1'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                          ))}
+                        </div>
+                        <span className="text-[10px] text-slate-500 font-medium">({Math.floor(Math.random() * 120) + 15} Yorum)</span>
+                      </div>
+                      
+                      {/* Risk Indicator */}
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-semibold text-slate-500">İade Riski:</span>
+                        <div className="progress-bar w-20 h-1.5">
                           <div
                             className="progress-bar-fill"
                             style={{
@@ -236,20 +273,27 @@ export default function Dashboard() {
                             }}
                           />
                         </div>
-                        <span className="text-xs font-semibold text-slate-600">%{p.riskScore}</span>
+                        <span className={`text-xs font-bold ${p.riskScore >= 70 ? 'text-red-600' : 'text-orange-500'}`}>
+                          %{p.riskScore}
+                        </span>
                       </div>
-                    </td>
-                    <td><span className="badge badge-neutral">{p.category}</span></td>
-                    <td>
-                      <button className="btn btn-sm btn-outline">
-                        <Eye size={14} />
+                    </div>
+                    
+                    {/* Action */}
+                    <div className="flex items-center justify-between mt-2">
+                      <p className="text-[10px] font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded">⚠️ {p.factors[0]}</p>
+                      <button 
+                        className="btn btn-sm btn-outline text-xs px-3 py-1"
+                        onClick={() => navigate('/product')}
+                      >
+                        <Eye size={12} className="mr-1" />
                         Detay
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
