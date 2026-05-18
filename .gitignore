@@ -20,6 +20,9 @@ __pycache__/
 .venv/
 venv/
 
+# SQLite auth DB (local demo)
+backend/data/users.db
+
 # Environment variables - NEVER commit these!
 .env
 .env.local

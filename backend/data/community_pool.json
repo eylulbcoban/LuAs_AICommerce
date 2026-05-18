@@ -1,6 +1,217 @@
 {
   "entries": [
     {
+      "id": "4ffca369-f079-4337-bf56-e9f2227a45a3",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.n11.com/urun/apple-ipad-11-nesil-wi-fi-128-gb-11-md3y4tua-tablet-76054605?magaza=n11",
+      "source_url_norm": "https://www.n11.com/urun/apple-ipad-11-nesil-wi-fi-128-gb-11-md3y4tua-tablet-76054605?magaza=n11",
+      "scanned_at": "2026-05-18T14:11:54.423543+00:00",
+      "published": true,
+      "product": {
+        "title": "Apple iPad 11. Nesil Wi-Fi 128 GB 11\" MD3Y4TU/A Tablet",
+        "external_source": "www.n11.com",
+        "external_product_id": "76054605",
+        "price_cents": 1848900,
+        "currency": "TRY",
+        "sku": "N11-76054605"
+      },
+      "summary": {
+        "total_reviews": 61,
+        "suspicious_count": 0,
+        "avg_fake_score": 8.3,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %8.3 (düşük risk).\n\n📌 Yorumlar: 61 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Apple iPad 11. Nesil Wi-Fi 128 GB 11\" MD3Y4TU/A Tablet — www.n11.com, fiyat: 18489.00 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": null,
+        "site_average_rating": null,
+        "site_rating_distribution": {},
+        "trust_score": 76,
+        "trust_verdict": "trusted",
+        "trust_ai_summary": "Ürün 61 gerçek yorum üzerinden analiz edildi. Ortalama puan 4.6/5 ile güçlü bir güvenilirlik profili sergilemektedir. Yorumların büyük çoğunluğu olumlu ve ürün açıklamasıyla tutarlı görünmektedir. Satın alma kararınızı güvenle verebilirsiniz."
+      },
+      "pool_status": "neutral",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "71c15864-3f6c-4a13-8609-27984e8ec15a",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/pd/stil/cocuk-havuz-deniz-bonesi-p-945194285?boutiqueId=61&merchantId=605755",
+      "source_url_norm": "https://www.trendyol.com/pd/stil/cocuk-havuz-deniz-bonesi-p-945194285?boutiqueid=61&merchantid=605755",
+      "scanned_at": "2026-05-18T14:07:40.249393+00:00",
+      "published": false,
+      "product": {
+        "title": "Stil Çocuk havuz-deniz bonesi",
+        "external_source": "trendyol.com",
+        "external_product_id": "945194285",
+        "price_cents": 3756,
+        "currency": "TRY",
+        "sku": "TRENDYOL-945194285"
+      },
+      "summary": {
+        "total_reviews": 2,
+        "suspicious_count": 0,
+        "avg_fake_score": 10.0,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %10.0 (düşük risk).\n\n📌 Yorumlar: 2 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Stil Çocuk havuz-deniz bonesi — trendyol.com, fiyat: 37.56 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": 4,
+        "site_average_rating": 1.75,
+        "site_rating_distribution": {},
+        "trust_score": 5,
+        "trust_verdict": "risky",
+        "trust_ai_summary": "Ürün 2 gerçek yorum üzerinden analiz edildi. Ortalama puan 1.8/5 ile ciddi sorunlar tespit edildi. Yüksek olumsuz yorum oranı ve tespit edilen riskler nedeniyle bu ürünü satın almanızı önermiyoruz."
+      },
+      "pool_status": "risky",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "95eca44d-b55b-42fd-8eba-96797b785822",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/eylulun-takisi/kadin-gold-renk-5-li-kalp-model-yuzuk-seti-p-927923593/yorumlar?boutiqueId=61&merchantId=199346",
+      "source_url_norm": "https://www.trendyol.com/eylulun-takisi/kadin-gold-renk-5-li-kalp-model-yuzuk-seti-p-927923593/yorumlar?boutiqueid=61&merchantid=199346",
+      "scanned_at": "2026-05-18T14:09:02.761889+00:00",
+      "published": true,
+      "product": {
+        "title": "Online Alışveriş Sitesi, Türkiye’nin Trend Yolu",
+        "external_source": "trendyol.com",
+        "external_product_id": "927923593",
+        "price_cents": 18490,
+        "currency": "TRY",
+        "sku": "TRENDYOL-927923593"
+      },
+      "summary": {
+        "total_reviews": 855,
+        "suspicious_count": 0,
+        "avg_fake_score": 12.1,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %12.1 (düşük risk).\n\n📌 Yorumlar: 855 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Online Alışveriş Sitesi, Türkiye’nin Trend Yolu — trendyol.com, fiyat: 184.90 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": 1510,
+        "site_average_rating": 4.059602649006623,
+        "site_rating_distribution": {},
+        "trust_score": 75,
+        "trust_verdict": "trusted",
+        "trust_ai_summary": "Ürün 855 gerçek yorum üzerinden analiz edildi. Ortalama puan 4.1/5 ile güçlü bir güvenilirlik profili sergilemektedir. Yorumların büyük çoğunluğu olumlu ve ürün açıklamasıyla tutarlı görünmektedir. Satın alma kararınızı güvenle verebilirsiniz."
+      },
+      "pool_status": "neutral",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "c673c392-e92b-416f-9d50-19178889d201",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/oneagilyazi/kadinlar-icin-moda-cicek-desenli-ve-ingilizce-harf-detayli-kisa-kollu-p-1094844669?boutiqueId=61&merchantId=1160007",
+      "source_url_norm": "https://www.trendyol.com/oneagilyazi/kadinlar-icin-moda-cicek-desenli-ve-ingilizce-harf-detayli-kisa-kollu-p-1094844669?boutiqueid=61&merchantid=1160007",
+      "scanned_at": "2026-05-18T13:46:28.069972+00:00",
+      "published": true,
+      "product": {
+        "title": "oneagılyazı Kadınlar İçin Moda Çiçek Desenli ve İngilizce Harf Detaylı Kısa Kollu",
+        "external_source": "trendyol.com",
+        "external_product_id": "1094844669",
+        "price_cents": 30000,
+        "currency": "TRY",
+        "sku": "TRENDYOL-1094844669"
+      },
+      "summary": {
+        "total_reviews": 1,
+        "suspicious_count": 0,
+        "avg_fake_score": 5.0,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %5.0 (düşük risk).\n\n📌 Yorumlar: 1 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: oneagılyazı Kadınlar İçin Moda Çiçek Desenli ve İngilizce Harf Detaylı Kısa Kollu — trendyol.com, fiyat: 300.00 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": 3,
+        "site_average_rating": 1.3333333333333333,
+        "site_rating_distribution": {},
+        "trust_score": 5,
+        "trust_verdict": "risky",
+        "trust_ai_summary": "Ürün 1 gerçek yorum üzerinden analiz edildi. Ortalama puan 1.3/5 ile ciddi sorunlar tespit edildi. Yüksek olumsuz yorum oranı ve tespit edilen riskler nedeniyle bu ürünü satın almanızı önermiyoruz."
+      },
+      "pool_status": "risky",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "9cd55f5f-e0e6-408b-bc43-77198e1325d5",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/coherent/unisex-erkek-kadin-beyaz-yaka-losangeles-ozel-baskili-oversize-pamuklu-t-shirt-tisort-p-1108316012/yorumlar?boutiqueId=61&merchantId=1122936",
+      "source_url_norm": "https://www.trendyol.com/coherent/unisex-erkek-kadin-beyaz-yaka-losangeles-ozel-baskili-oversize-pamuklu-t-shirt-tisort-p-1108316012/yorumlar?boutiqueid=61&merchantid=1122936",
+      "scanned_at": "2026-05-18T13:38:49.196655+00:00",
+      "published": true,
+      "product": {
+        "title": "Online Alışveriş Sitesi, Türkiye’nin Trend Yolu",
+        "external_source": "trendyol.com",
+        "external_product_id": "1108316012",
+        "price_cents": 19799,
+        "currency": "TRY",
+        "sku": "TRENDYOL-1108316012"
+      },
+      "summary": {
+        "total_reviews": 18,
+        "suspicious_count": 0,
+        "avg_fake_score": 8.1,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %8.1 (düşük risk).\n\n📌 Yorumlar: 18 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Online Alışveriş Sitesi, Türkiye’nin Trend Yolu — trendyol.com, fiyat: 197.99 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": 30,
+        "site_average_rating": 3.033333333333333,
+        "site_rating_distribution": {},
+        "trust_score": 42,
+        "trust_verdict": "suspicious",
+        "trust_ai_summary": "Ürün 18 gerçek yorum üzerinden analiz edildi. Ortalama puan 3.0/5 olmakla birlikte bazı şüpheli işaretler tespit edildi. Satın almadan önce yorumları dikkatlice okumanız önerilir."
+      },
+      "pool_status": "neutral",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "ef735690-816a-4004-b98e-dceb82451286",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/pd/stil/orme-kumas-cocuk-deniz-havuz-bonesi-p-944084255?boutiqueId=61&merchantId=605755",
+      "source_url_norm": "https://www.trendyol.com/pd/stil/orme-kumas-cocuk-deniz-havuz-bonesi-p-944084255?boutiqueid=61&merchantid=605755",
+      "scanned_at": "2026-05-18T13:37:34.909839+00:00",
+      "published": true,
+      "product": {
+        "title": "Stil Örme kumaş çocuk deniz havuz bonesi",
+        "external_source": "trendyol.com",
+        "external_product_id": "944084255",
+        "price_cents": 3750,
+        "currency": "TRY",
+        "sku": "TRENDYOL-944084255"
+      },
+      "summary": {
+        "total_reviews": 4,
+        "suspicious_count": 0,
+        "avg_fake_score": 6.2,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %6.2 (düşük risk).\n\n📌 Yorumlar: 4 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Stil Örme kumaş çocuk deniz havuz bonesi — trendyol.com, fiyat: 37.50 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın.",
+        "site_rating_count": 6,
+        "site_average_rating": 2.8333333333333335,
+        "site_rating_distribution": {},
+        "trust_score": 10,
+        "trust_verdict": "risky",
+        "trust_ai_summary": "Ürün 4 gerçek yorum üzerinden analiz edildi. Ortalama puan 2.8/5 ile ciddi sorunlar tespit edildi. Yüksek olumsuz yorum oranı ve tespit edilen riskler nedeniyle bu ürünü satın almanızı önermiyoruz."
+      },
+      "pool_status": "risky",
+      "suspicious_snippets": []
+    },
+    {
+      "id": "364bcb93-da92-48d3-9a86-a9fb63eed1c8",
+      "client_id": "b6419467-995d-4ab5-9ea2-0db6004fe81a",
+      "source_url": "https://www.trendyol.com/pd/stil/orme-kumas-cocuk-deniz-havuz-bonesi-p-944084255/yorumlar?boutiqueId=61&merchantId=605755",
+      "source_url_norm": "https://www.trendyol.com/pd/stil/orme-kumas-cocuk-deniz-havuz-bonesi-p-944084255/yorumlar?boutiqueid=61&merchantid=605755",
+      "scanned_at": "2026-05-18T13:32:07.098307+00:00",
+      "published": true,
+      "product": {
+        "title": "Online Alışveriş Sitesi, Türkiye’nin Trend Yolu",
+        "external_source": "trendyol.com",
+        "external_product_id": "944084255",
+        "price_cents": 3750,
+        "currency": "TRY",
+        "sku": "TRENDYOL-944084255"
+      },
+      "summary": {
+        "total_reviews": 4,
+        "suspicious_count": 0,
+        "avg_fake_score": 6.2,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %6.2 (düşük risk).\n\n📌 Yorumlar: 4 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: Online Alışveriş Sitesi, Türkiye’nin Trend Yolu — trendyol.com, fiyat: 37.50 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın."
+      },
+      "pool_status": "recommended",
+      "suspicious_snippets": []
+    },
+    {
       "id": "614a81bf-23a0-42bf-ab27-58de144c19e7",
       "client_id": "f2cf5c60-aa28-42e9-a9ee-dafab75285f0",
       "source_url": "https://www.trendyol.com/coherent/unisex-erkek-kadin-beyaz-yaka-losangeles-ozel-baskili-oversize-pamuklu-t-shirt-tisort-p-1108316012?boutiqueId=61&merchantId=1122936",

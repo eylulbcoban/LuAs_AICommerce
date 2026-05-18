@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from ..analysis.trust_pool_classifier import compute_trust_analysis, pool_status_from_trust
+
 _POOL_FILE = Path(__file__).resolve().parent.parent / "data" / "community_pool.json"
 _lock = threading.Lock()
 
@@ -22,38 +24,6 @@ def _now_iso() -> str:
 
 def _normalize_url(url: str) -> str:
     return (url or "").strip().rstrip("/").lower()
-
-
-def classify_pool_status(
-    risk_level: str,
-    avg_fake_score: float,
-    suspicious_count: int,
-    total_reviews: int,
-) -> str:
-    """risky | recommended | neutral"""
-    if risk_level == "high" or avg_fake_score >= 55:
-        return "risky"
-    if total_reviews > 0 and suspicious_count / total_reviews >= 0.35:
-        return "risky"
-    if suspicious_count >= 3 and avg_fake_score >= 40:
-        return "risky"
-
-    if (
-        risk_level == "low"
-        and avg_fake_score < 32
-        and suspicious_count == 0
-        and total_reviews >= 2
-    ):
-        return "recommended"
-    if (
-        risk_level in ("low", "medium")
-        and avg_fake_score < 25
-        and suspicious_count <= 1
-        and total_reviews >= 5
-    ):
-        return "recommended"
-
-    return "neutral"
 
 
 def _load() -> dict[str, Any]:
@@ -92,12 +62,8 @@ def upsert_scan(
     if not norm:
         return None
 
-    pool_status = classify_pool_status(
-        summary.get("risk_level", "medium"),
-        float(summary.get("avg_fake_score") or 0),
-        int(summary.get("suspicious_count") or 0),
-        int(summary.get("total_reviews") or 0),
-    )
+    trust = compute_trust_analysis(summary, reviews)
+    pool_status = pool_status_from_trust(trust["verdict"], trust["trust_score"])
 
     suspicious = [r for r in reviews if r.get("is_suspicious")]
     snippets: list[str] = []
@@ -127,6 +93,12 @@ def upsert_scan(
             "avg_fake_score": summary.get("avg_fake_score", 0),
             "risk_level": summary.get("risk_level", "medium"),
             "risk_summary_tr": summary.get("risk_summary_tr", ""),
+            "site_rating_count": summary.get("site_rating_count"),
+            "site_average_rating": summary.get("site_average_rating"),
+            "site_rating_distribution": summary.get("site_rating_distribution") or {},
+            "trust_score": trust["trust_score"],
+            "trust_verdict": trust["verdict"],
+            "trust_ai_summary": trust["ai_summary"],
         },
         "pool_status": pool_status,
         "suspicious_snippets": snippets,

@@ -1,21 +1,21 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
-  PackageX,
   Megaphone,
   Globe,
   Users,
   Menu,
   X,
   GraduationCap,
+  LogOut,
 } from 'lucide-react';
 import { useTour } from '../../context/TourContext';
 import GuardLogo from '../brand/GuardLogo';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/returns', label: 'İade Riski', icon: PackageX },
   { to: '/campaigns', label: 'Kampanyalar', icon: Megaphone },
   { to: '/url-inspect', label: 'URL Denetle', icon: Globe },
   { to: '/community-pool', label: 'Ürün Havuzu', icon: Users },
@@ -27,6 +27,7 @@ function navTourId(path) {
 
 export default function Sidebar() {
   const { sidebarOpen, setSidebarOpen } = useApp();
+  const { user, logout } = useAuth();
   const { startTour, resetAllTours } = useTour();
   const location = useLocation();
 
@@ -102,7 +103,29 @@ export default function Sidebar() {
           </ul>
         </nav>
 
-        <div className="px-4 py-5 border-t border-white/10 space-y-3">
+        <div className="px-4 py-5 border-t border-white/10 space-y-3 mt-auto">
+          <div className="px-2">
+            <p className="font-tech text-[10px] text-white/35 uppercase tracking-wider mb-1">Hesap</p>
+            <p className="text-xs font-semibold text-white/90 truncate" title={user?.display_name}>
+              {user?.display_name ?? '—'}
+            </p>
+            <p className="text-[10px] text-white/40 truncate font-tech mt-0.5" title={user?.email}>
+              {user?.email ?? ''}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-full text-xs font-medium text-red-300/90 hover:bg-red-500/10 hover:text-red-200 transition-colors border border-transparent hover:border-red-500/25"
+            onClick={() => {
+              logout();
+              setSidebarOpen(false);
+            }}
+          >
+            <LogOut size={16} />
+            Çıkış yap
+          </button>
+
           <button
             type="button"
             className="w-full flex items-center gap-2 px-3 py-2.5 rounded-full text-xs font-medium text-white/50 hover:bg-white/5 hover:text-white transition-colors"
@@ -115,7 +138,8 @@ export default function Sidebar() {
             <GraduationCap size={16} />
             Tüm rehberleri sıfırla
           </button>
-          <div className="flex items-center gap-3 px-2">
+
+          <div className="flex items-center gap-3 px-2 pt-1">
             <div className="icon-tile w-8 h-8 rounded-xl text-[10px] font-bold text-[#050505] !bg-[#ebebeb] !border-white/20">
               AI
             </div>

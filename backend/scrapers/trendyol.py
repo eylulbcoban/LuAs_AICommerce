@@ -46,6 +46,11 @@ _DISCOUNTED_PRICE_VALUE_RE = re.compile(
     r'"discountedPrice"\s*:\s*\{\s*"value"\s*:\s*(\d+(?:\.\d+)?)',
 )
 _RATING_COUNT_RE = re.compile(r'"ratingCount"\s*:\s*(\d+)')
+# Trendyol gömülü JSON — Trust-Score-Analyzer productAnalyzer ile aynı blok
+_RATING_SCORE_BLOCK_RE = re.compile(
+    r'"ratingScore"\s*:\s*\{\s*"averageRating"\s*:\s*([\d.]+)\s*,\s*"commentCount"\s*:\s*(\d+)\s*,\s*"totalCount"\s*:\s*(\d+)\s*\}'
+)
+_RATING_DISTRIBUTION_RE = re.compile(r'"ratingDistribution"\s*:\s*(\[[^\]]+\])')
 _PRICE_TL_RE = re.compile(
     r"(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*(?:TL|₺)", re.IGNORECASE
 )
@@ -185,6 +190,47 @@ def _extract_rating_count(html: str) -> int | None:
         except ValueError:
             pass
     return None
+
+
+def _extract_rating_score_block(html: str) -> tuple[float, int, int] | None:
+    """ratingScore.averageRating + commentCount + totalCount (Trendyol SSR)."""
+    m = _RATING_SCORE_BLOCK_RE.search(html)
+    if not m:
+        return None
+    try:
+        avg = float(m.group(1))
+        comment_c = int(m.group(2))
+        total_c = int(m.group(3))
+    except (ValueError, OverflowError):
+        return None
+    if total_c <= 0 or avg < 0:
+        return None
+    return avg, comment_c, total_c
+
+
+def _extract_rating_distribution_map(html: str) -> dict[str, int]:
+    m = _RATING_DISTRIBUTION_RE.search(html)
+    if not m:
+        return {}
+    try:
+        arr = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return {}
+    out: dict[str, int] = {}
+    if not isinstance(arr, list):
+        return {}
+    for d in arr:
+        if not isinstance(d, dict):
+            continue
+        rate = d.get("rate")
+        count = d.get("count")
+        if rate is None or count is None:
+            continue
+        try:
+            out[str(int(rate))] = int(count)
+        except (TypeError, ValueError):
+            continue
+    return out
 
 
 def _clean_trendyol_title(title: str) -> str:
@@ -334,6 +380,14 @@ async def scrape_trendyol(url: str) -> dict:
     title = _clean_trendyol_title(_extract_title(soup))
     price_cents = _extract_trendyol_price_cents(html_primary)
     expected_rating_count = _extract_rating_count(html_primary)
+    site_average_rating: float | None = None
+    site_comment_count: int | None = None
+    rs_block = _extract_rating_score_block(html_primary)
+    if rs_block:
+        site_average_rating, site_comment_count, total_from_rs = rs_block
+        if total_from_rs > 0:
+            expected_rating_count = total_from_rs
+    rating_dist_map = _extract_rating_distribution_map(html_primary)
 
     review_tab_url = _yorumlar_tab_url(final_url)
     html_pages: list[str] = [html_primary]
@@ -395,6 +449,9 @@ async def scrape_trendyol(url: str) -> dict:
         "next_data_count": 0,
         "merged_unique_count": len(reviews),
         "expected_rating_count": expected_rating_count,
+        "site_average_rating": site_average_rating,
+        "site_comment_count": site_comment_count,
+        "site_rating_distribution": rating_dist_map,
         "review_tab_fetched": len(html_pages) > 1,
     }
 

@@ -62,6 +62,43 @@ export function formatPoolStatus(status) {
   return { label: 'Nötr', badge: 'badge-neutral' };
 }
 
+/** Trust model kararı (trusted | suspicious | risky) */
+export function formatTrustVerdict(verdict) {
+  if (verdict === 'trusted') return 'Güvenilir';
+  if (verdict === 'suspicious') return 'Şüpheli';
+  if (verdict === 'risky') return 'Riskli';
+  return '—';
+}
+
+/**
+ * Havuz kartı / bölüm gruplaması için model kararı (özet.trust_verdict öncelikli).
+ */
+export function resolveTrustVerdictKey(item) {
+  const v = item.summary?.trust_verdict;
+  if (v === 'trusted' || v === 'suspicious' || v === 'risky') return v;
+  if (item.pool_status === 'risky') return 'risky';
+  if (item.pool_status === 'recommended') return 'trusted';
+  const ts = item.summary?.trust_score;
+  if (typeof ts === 'number' && !Number.isNaN(ts)) {
+    if (ts < 40) return 'risky';
+    if (ts < 70) return 'suspicious';
+    return 'trusted';
+  }
+  const fake = Number(item.summary?.avg_fake_score ?? 0);
+  const susp = Number(item.summary?.suspicious_count ?? 0);
+  const total = Number(item.summary?.total_reviews ?? 0);
+  if (fake >= 55 || (total > 0 && susp / total >= 0.35)) return 'risky';
+  if (fake < 28 && susp === 0 && total >= 1) return 'trusted';
+  return 'suspicious';
+}
+
+export function verdictBadgeForKey(key) {
+  if (key === 'risky') return { label: 'Riskli', badge: 'badge-danger' };
+  if (key === 'suspicious') return { label: 'Şüpheli', badge: 'badge-warning' };
+  if (key === 'trusted') return { label: 'Güvenilir', badge: 'badge-success' };
+  return { label: 'Belirsiz', badge: 'badge-neutral' };
+}
+
 export function formatPrice(cents, currency = 'TRY') {
   if (cents == null) return '—';
   const amount = (cents / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2 });

@@ -1,24 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Users, ShieldAlert, Sparkles, RefreshCw, ExternalLink,
-  Loader2, Globe, BarChart3, AlertTriangle,
+  Users, ShieldAlert, RefreshCw, ExternalLink,
+  Loader2, Globe, BarChart3, AlertTriangle, ShieldCheck,
 } from 'lucide-react';
 import {
   fetchCommunityPool,
-  formatPoolStatus,
   formatPrice,
+  formatTrustVerdict,
+  resolveTrustVerdictKey,
+  verdictBadgeForKey,
 } from '../services/communityPool';
 
 function PoolCard({ item }) {
-  const st = formatPoolStatus(item.pool_status);
+  const verdictKey = resolveTrustVerdictKey(item);
+  const vb = verdictBadgeForKey(verdictKey);
   const summary = item.summary || {};
   const product = item.product || {};
 
   return (
     <article className="card p-5 flex flex-col h-full animate-fade-in-up">
       <div className="flex items-start justify-between gap-3 mb-3">
-        <span className={`badge ${st.badge}`}>{st.label}</span>
+        <span className={`badge ${vb.badge}`}>{vb.label}</span>
         <span className="font-tech text-white/35 shrink-0">
           {item.scanned_at ? new Date(item.scanned_at).toLocaleDateString('tr-TR') : '—'}
         </span>
@@ -29,7 +32,7 @@ function PoolCard({ item }) {
       </h3>
       <p className="font-tech text-white/40 mb-3">{item.host || product.external_source}</p>
 
-      <div className="grid grid-cols-3 gap-2 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
         <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-2 text-center">
           <p className="font-tech text-white/40 mb-0.5">Yorum</p>
           <p className="text-sm font-semibold">{summary.total_reviews ?? 0}</p>
@@ -46,12 +49,25 @@ function PoolCard({ item }) {
             %{summary.avg_fake_score ?? 0}
           </p>
         </div>
+        <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-2 text-center">
+          <p className="font-tech text-white/40 mb-0.5">Güven skoru</p>
+          <p className={`text-sm font-semibold ${(summary.trust_score ?? 0) < 40 ? 'text-red-400' : (summary.trust_score ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>
+            {summary.trust_score != null ? summary.trust_score : '—'}
+          </p>
+        </div>
       </div>
 
-      {summary.risk_summary_tr && (
-        <p className="text-xs text-white/45 leading-relaxed mb-4 line-clamp-3 flex-1">
-          {summary.risk_summary_tr}
-        </p>
+      {(summary.trust_verdict || summary.trust_ai_summary || summary.risk_summary_tr) && (
+        <div className="mb-4 flex-1 space-y-2">
+          {summary.trust_verdict && (
+            <p className="text-[11px] font-tech text-white/50">
+              Model kararı: <span className="text-white/80">{formatTrustVerdict(summary.trust_verdict)}</span>
+            </p>
+          )}
+          <p className="text-xs text-white/45 leading-relaxed line-clamp-4">
+            {summary.trust_ai_summary || summary.risk_summary_tr}
+          </p>
+        </div>
       )}
 
       <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10 mt-auto">
@@ -72,10 +88,10 @@ function PoolCard({ item }) {
   );
 }
 
-function PoolSection({ title, icon: Icon, items, emptyText, accentClass = '' }) {
+function PoolSection({ title, icon: Icon, items, emptyText, accentClass = '', tourId = 'pool-section' }) {
   if (!items?.length) {
     return (
-      <section className="mb-10">
+      <section className="mb-10" data-tour={tourId}>
         <div className={`flex items-center gap-2 mb-4 ${accentClass}`}>
           <Icon size={18} />
           <h2 className="font-display text-xl font-medium">{title}</h2>
@@ -87,7 +103,7 @@ function PoolSection({ title, icon: Icon, items, emptyText, accentClass = '' }) 
   }
 
   return (
-    <section className="mb-10" data-tour={title === 'Tavsiye edilen' ? 'pool-recommended' : title === 'Riskli ürünler' ? 'pool-risky' : 'pool-all'}>
+    <section className="mb-10" data-tour={tourId}>
       <div className={`flex items-center gap-2 mb-4 ${accentClass}`}>
         <Icon size={18} />
         <h2 className="font-display text-xl font-medium">{title}</h2>
@@ -106,7 +122,6 @@ export default function CommunityPool() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [items, setItems] = useState([]);
-  const [stats, setStats] = useState({ total: 0, risky: 0, recommended: 0, neutral: 0 });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,7 +129,6 @@ export default function CommunityPool() {
     try {
       const data = await fetchCommunityPool();
       setItems(data.items || []);
-      setStats(data.stats || { total: 0, risky: 0, recommended: 0, neutral: 0 });
     } catch (e) {
       setError(e.message || 'Havuz yüklenemedi.');
     } finally {
@@ -126,9 +140,18 @@ export default function CommunityPool() {
     load();
   }, [load]);
 
-  const recommended = items.filter((i) => i.pool_status === 'recommended');
-  const risky = items.filter((i) => i.pool_status === 'risky');
-  const neutral = items.filter((i) => i.pool_status === 'neutral');
+  const verdictCounts = items.reduce(
+    (acc, i) => {
+      const k = resolveTrustVerdictKey(i);
+      acc[k] += 1;
+      return acc;
+    },
+    { trusted: 0, suspicious: 0, risky: 0 },
+  );
+
+  const trustedItems = items.filter((i) => resolveTrustVerdictKey(i) === 'trusted');
+  const suspiciousItems = items.filter((i) => resolveTrustVerdictKey(i) === 'suspicious');
+  const riskyItems = items.filter((i) => resolveTrustVerdictKey(i) === 'risky');
 
   return (
     <div className="animate-fade-in">
@@ -141,7 +164,8 @@ export default function CommunityPool() {
           Ürün <em>havuzu</em>
         </h1>
         <p className="text-sm mt-3 max-w-2xl">
-          Kullanıcıların paylaştığı URL taramaları. Riskli ürünler işaretlenir; güvenilir olanlar tavsiye olarak öne çıkar.
+          Paylaşılan taramalar, URL denetimindeki <strong className="text-white/55">model kararına</strong> göre
+          Güvenilir / Şüpheli / Riskli başlıkları altında listelenir.
         </p>
       </div>
 
@@ -149,15 +173,19 @@ export default function CommunityPool() {
         <div className="flex flex-wrap gap-6">
           <div className="flex items-center gap-2">
             <Users size={18} className="text-emerald-400" />
-            <span className="text-sm"><strong>{stats.total}</strong> paylaşılan ürün</span>
+            <span className="text-sm"><strong>{items.length}</strong> paylaşılan ürün</span>
           </div>
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-emerald-400" />
-            <span className="text-sm"><strong>{stats.recommended}</strong> tavsiye</span>
+            <ShieldCheck size={18} className="text-emerald-400" />
+            <span className="text-sm"><strong>{verdictCounts.trusted}</strong> güvenilir</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={18} className="text-amber-400" />
+            <span className="text-sm"><strong>{verdictCounts.suspicious}</strong> şüpheli</span>
           </div>
           <div className="flex items-center gap-2">
             <ShieldAlert size={18} className="text-red-400" />
-            <span className="text-sm"><strong>{stats.risky}</strong> riskli</span>
+            <span className="text-sm"><strong>{verdictCounts.risky}</strong> riskli</span>
           </div>
         </div>
         <div className="flex gap-2">
@@ -200,28 +228,29 @@ export default function CommunityPool() {
       ) : (
         <>
           <PoolSection
-            title="Tavsiye edilen"
-            icon={Sparkles}
-            items={recommended}
-            emptyText="Henüz yüksek güvenilirlikte paylaşılan ürün yok."
+            tourId="pool-trusted"
+            title="Güvenilir paylaşımlar"
+            icon={ShieldCheck}
+            items={trustedItems}
+            emptyText="Henüz güvenilir model kararıyla paylaşılan ürün yok."
             accentClass="text-emerald-400"
           />
           <PoolSection
+            tourId="pool-suspicious"
+            title="Şüpheli paylaşımlar"
+            icon={AlertTriangle}
+            items={suspiciousItems}
+            emptyText="Şüpheli olarak sınıflanan paylaşım yok."
+            accentClass="text-amber-400"
+          />
+          <PoolSection
+            tourId="pool-risky"
             title="Riskli ürünler"
             icon={ShieldAlert}
-            items={risky}
-            emptyText="Şu an riskli işaretli paylaşım yok — iyi haber."
+            items={riskyItems}
+            emptyText="Şu an riskli model kararıyla işaretlenen paylaşım yok — iyi haber."
             accentClass="text-red-400"
           />
-          {neutral.length > 0 && (
-            <PoolSection
-              title="Diğer paylaşımlar"
-              icon={AlertTriangle}
-              items={neutral}
-              emptyText=""
-              accentClass="text-white/60"
-            />
-          )}
         </>
       )}
     </div>

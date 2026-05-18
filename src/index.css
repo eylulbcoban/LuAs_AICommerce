@@ -570,6 +570,11 @@ body {
   padding-right: 36px;
 }
 
+/* Soldaki ikon için: .input padding shorthand Tailwind pl-* ile çakışmasın diye sol padding burada */
+.input.input--with-icon {
+  padding-left: 2.75rem;
+}
+
 .input:focus,
 .select:focus,
 .textarea:focus {
@@ -709,6 +714,11 @@ body {
 }
 .recharts-tooltip-wrapper {
   outline: none !important;
+}
+
+/* BarChart: eksen tooltip bandı varsayılan #ccc — koyu temada şeffaf */
+.recharts-tooltip-cursor.recharts-rectangle {
+  fill: transparent !important;
 }
 
 /* ===== GUIDED TOUR ===== */

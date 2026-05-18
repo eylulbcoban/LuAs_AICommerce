@@ -95,12 +95,19 @@ class SummaryInfo(BaseModel):
     scrape_merged_count: int | None = None
     scraper_id: str | None = None
     site_rating_count: int | None = None
+    site_average_rating: float | None = Field(
+        default=None,
+        description="Sayfa gömülü ortalama puan (ör. Trendyol ratingScore)",
+    )
+    site_rating_distribution: dict[str, int] = Field(default_factory=dict)
 
 
 class PoolPublishInfo(BaseModel):
     published: bool = False
     pool_entry_id: str | None = None
     pool_status: str | None = None
+    trust_verdict: str | None = None
+    trust_score: int | None = None
 
 
 class ProductImportResponse(BaseModel):
@@ -275,13 +282,19 @@ async def import_product(body: ProductImportRequest):
                 "avg_fake_score": avg_score,
                 "risk_level": risk_level,
                 "risk_summary_tr": risk_summary_tr,
+                "site_rating_count": scrape_meta.get("expected_rating_count"),
+                "site_average_rating": scrape_meta.get("site_average_rating"),
+                "site_rating_distribution": dict(scrape_meta.get("site_rating_distribution") or {}),
             },
             reviews=scored_reviews,
         )
+        pool_summary = ((pool_entry or {}).get("summary") or {})
         pool_info = PoolPublishInfo(
             published=bool(body.publish_to_pool and pool_entry),
             pool_entry_id=pool_entry.get("id") if pool_entry else None,
             pool_status=pool_entry.get("pool_status") if pool_entry else None,
+            trust_verdict=pool_summary.get("trust_verdict"),
+            trust_score=pool_summary.get("trust_score"),
         )
 
     # ── 7. Yanıt oluştur ──────────────────────────────────
@@ -334,6 +347,8 @@ async def import_product(body: ProductImportRequest):
             scrape_merged_count=scrape_meta.get("merged_unique_count"),
             scraper_id=scrape_meta.get("scraper_id"),
             site_rating_count=scrape_meta.get("expected_rating_count"),
+            site_average_rating=scrape_meta.get("site_average_rating"),
+            site_rating_distribution=dict(scrape_meta.get("site_rating_distribution") or {}),
         ),
         pool=pool_info,
     )

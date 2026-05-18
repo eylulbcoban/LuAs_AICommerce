@@ -6,13 +6,18 @@ import {
   Sparkles, Info, CheckCircle2, XCircle, Users, Share2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { saveScanFromImport, updateScanPool } from '../services/scanHistory';
 import {
   getClientId,
   getPublishToPoolPreference,
   setPublishToPoolPreference,
   togglePoolPublish,
-  formatPoolStatus,
+  formatTrustVerdict,
+  verdictBadgeForKey,
 } from '../services/communityPool';
+import ProductTrustAnalysis from '../components/analysis/ProductTrustAnalysis';
+import { computeTrustAnalysis } from '../utils/trustAnalyzerModel';
 
 const ORIGIN_LABELS = {
   trendyol_html_embedded: 'Trendyol · HTML',
@@ -39,6 +44,7 @@ function formatSourceOrigin(origin) {
 }
 
 export default function UrlInspect() {
+  const { user } = useAuth();
   const { addToast } = useApp();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -54,19 +60,36 @@ export default function UrlInspect() {
     if (!result?.product?.source_url) return;
     setPoolToggling(true);
     try {
-      await togglePoolPublish(result.product.source_url, next);
+      const updated = await togglePoolPublish(result.product.source_url, next);
       setResult((prev) => ({
         ...prev,
         pool: {
           ...prev.pool,
           published: next,
-          pool_status: prev.pool?.pool_status,
+          pool_status: updated.pool_status ?? prev.pool?.pool_status,
+          pool_entry_id: updated.id ?? prev.pool?.pool_entry_id,
+          trust_verdict:
+            updated.summary?.trust_verdict ?? prev.pool?.trust_verdict,
+          trust_score: updated.summary?.trust_score ?? prev.pool?.trust_score,
         },
       }));
       addToast(
         next ? 'Ürün toplu havuzda yayınlandı.' : 'Ürün toplu havuzdan kaldırıldı.',
         next ? 'success' : 'info',
       );
+      if (user?.id && result?.product?.source_url) {
+        if (next && updated.summary) {
+          updateScanPool(user.id, result.product.source_url, {
+            published: true,
+            pool_entry_id: updated.id ?? null,
+            pool_status: updated.pool_status ?? null,
+            trust_verdict: updated.summary?.trust_verdict ?? null,
+            trust_score: updated.summary?.trust_score ?? null,
+          });
+        } else if (!next) {
+          updateScanPool(user.id, result.product.source_url, { published: false });
+        }
+      }
     } catch (e) {
       setPublishToPool(!next);
       setPublishToPoolPreference(!next);
@@ -103,6 +126,7 @@ export default function UrlInspect() {
       }
 
       setResult(data);
+      if (user?.id) saveScanFromImport(user.id, data);
     } catch (err) {
       setError('Sunucuya bağlanılamadı. Backend çalışıyor mu? (uvicorn backend.main:app --port 8000)');
     } finally {
@@ -284,10 +308,26 @@ export default function UrlInspect() {
                       ? 'Toplu havuzda yayında'
                       : 'Toplu havuzda gizli'}
                   </p>
-                  {result.pool.published && result.pool.pool_status && (
-                    <span className={`badge mt-1 ${formatPoolStatus(result.pool.pool_status).badge}`}>
-                      {formatPoolStatus(result.pool.pool_status).label}
-                    </span>
+                  {result.pool.published && (() => {
+                    const vk =
+                      result.pool.trust_verdict ||
+                      computeTrustAnalysis(result.summary, result.reviews).verdict;
+                    const hb = verdictBadgeForKey(vk);
+                    return (
+                      <span className={`badge mt-1 ${hb.badge}`}>{hb.label}</span>
+                    );
+                  })()}
+                  {result.pool.published && result.pool.trust_score != null && (
+                    <p className="text-[11px] text-slate-500 mt-2 max-w-md">
+                      Havuz etiketi, URL denetimindeki güven modeliyle aynıdır: skor{' '}
+                      <strong className="text-slate-700">{result.pool.trust_score}</strong>
+                      {result.pool.trust_verdict && (
+                        <>
+                          {' · '}
+                          <strong className="text-slate-700">{formatTrustVerdict(result.pool.trust_verdict)}</strong>
+                        </>
+                      )}
+                    </p>
                   )}
                 </div>
               </div>
@@ -335,6 +375,29 @@ export default function UrlInspect() {
               <p className="text-2xl font-bold text-slate-900">%{result.summary.avg_fake_score}</p>
             </div>
           </div>
+
+          {(() => {
+            const { verdict } = computeTrustAnalysis(result.summary, result.reviews);
+            const headings = {
+              trusted: 'Güvenilir · güven analizi',
+              suspicious: 'Şüpheli · güven analizi',
+              risky: 'Riskli · güven analizi',
+            };
+            return (
+              <div className="mb-3 animate-fade-in-up" data-tour="url-trust-section-title">
+                <p className="tech-label mb-0">
+                  <span className="tech-label-dot" />
+                  {headings[verdict]}
+                </p>
+              </div>
+            );
+          })()}
+
+          <ProductTrustAnalysis
+            product={result.product}
+            summary={result.summary}
+            reviews={result.reviews}
+          />
 
           {/* Product Info Card */}
           <div className="card p-6 animate-fade-in-up" style={{ animationDelay: '180ms' }}>

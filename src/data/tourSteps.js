@@ -4,13 +4,13 @@ export const tourStepsByRoute = {
     {
       target: 'nav-dashboard',
       title: 'Dashboard',
-      content: 'Genel bakış paneli: sahte yorum, iade riski ve kampanya metriklerini tek ekranda izlersiniz.',
+      content: 'Genel bakış paneli: sahte yorum, özet risk ve kampanya metriklerini tek ekranda izlersiniz.',
       placement: 'right',
     },
     {
       target: 'dashboard-metrics',
       title: 'Özet kartlar',
-      content: 'Haftalık trend, ortalama iade riski ve aktif kampanya sayıları burada özetlenir.',
+      content: 'Haftalık trend, özet risk göstergesi ve aktif kampanya sayıları burada özetlenir.',
       placement: 'bottom',
     },
     {
@@ -22,33 +22,13 @@ export const tourStepsByRoute = {
     {
       target: 'dashboard-risk-products',
       title: 'Yüksek riskli ürünler',
-      content: 'En riskli ürünleri listeleyin; Detay ile iade riski modülüne geçebilirsiniz.',
+      content: 'En riskli ürünleri listeleyin; URL denetle ile canlı tarama yapabilirsiniz.',
       placement: 'top',
     },
     {
       target: 'dashboard-suspicious',
       title: 'Şüpheli yorumlar',
       content: 'Son tespit edilen şüpheli yorumları skor ve durumla hızlıca görün.',
-      placement: 'top',
-    },
-  ],
-  '/returns': [
-    {
-      target: 'nav-returns',
-      title: 'İade Riski',
-      content: 'Ürün bazında iade olasılığını skorlar ve AI ile azaltma önerileri sunar.',
-      placement: 'right',
-    },
-    {
-      target: 'returns-summary',
-      title: 'Risk özeti',
-      content: 'Düşük, orta ve yüksek riskli ürün sayılarını bir bakışta görün.',
-      placement: 'bottom',
-    },
-    {
-      target: 'returns-table',
-      title: 'Ürün listesi',
-      content: 'Bir satıra tıklayın; risk dağılımı grafiği ve Gemini açıklaması altta açılır.',
       placement: 'top',
     },
   ],
@@ -98,6 +78,13 @@ export const tourStepsByRoute = {
       placement: 'top',
     },
     {
+      target: 'url-trust-section-title',
+      title: 'Model başlığı',
+      content: 'Sonuç geldiğinde güven analizi, model kararına göre Güvenilir / Şüpheli / Riskli başlığı altında gösterilir.',
+      placement: 'bottom',
+      optional: true,
+    },
+    {
       target: 'url-empty-state',
       title: 'Sonuç alanı',
       content: 'Analiz sonrası özet metrikler, risk özeti ve kaynak yorum tablosu burada listelenir.',
@@ -115,20 +102,27 @@ export const tourStepsByRoute = {
     {
       target: 'pool-stats',
       title: 'Havuz özeti',
-      content: 'Paylaşılan, tavsiye edilen ve riskli ürün sayıları.',
+      content: 'Paylaşılan ürün sayısı ile güvenilir, şüpheli ve riskli model kararlarına göre dağılım.',
       placement: 'bottom',
     },
     {
-      target: 'pool-recommended',
-      title: 'Tavsiye edilen',
-      content: 'Düşük sahtelik skoru ve güvenilir yorum profili olan ürünler.',
+      target: 'pool-trusted',
+      title: 'Güvenilir paylaşımlar',
+      content: 'Model kararı «Güvenilir» olan taramalar burada listelenir.',
+      placement: 'top',
+      optional: true,
+    },
+    {
+      target: 'pool-suspicious',
+      title: 'Şüpheli paylaşımlar',
+      content: 'Model kararı «Şüpheli» olan ürünler — URL denetimiyle aynı etiket.',
       placement: 'top',
       optional: true,
     },
     {
       target: 'pool-risky',
       title: 'Riskli ürünler',
-      content: 'Yüksek sahtelik veya şüpheli yorum oranı tespit edilen paylaşımlar.',
+      content: 'Modelde riskli kararı verilen paylaşımlar — denetim ekranıyla tutarlıdır.',
       placement: 'top',
       optional: true,
     },
