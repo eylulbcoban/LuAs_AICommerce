@@ -22,53 +22,13 @@ export const tourStepsByRoute = {
     {
       target: 'dashboard-risk-products',
       title: 'Yüksek riskli ürünler',
-      content: 'En riskli ürünleri listeleyin; Detay ile müşteri görünümüne geçebilirsiniz.',
+      content: 'En riskli ürünleri listeleyin; Detay ile iade riski modülüne geçebilirsiniz.',
       placement: 'top',
     },
     {
       target: 'dashboard-suspicious',
       title: 'Şüpheli yorumlar',
       content: 'Son tespit edilen şüpheli yorumları skor ve durumla hızlıca görün.',
-      placement: 'top',
-    },
-  ],
-  '/product': [
-    {
-      target: 'nav-product',
-      title: 'Müşteri Görünümü',
-      content: 'Ürün sayfasını alıcı gözüyle simüle eder; AI risk ve önerileri bu perspektiften sunar.',
-      placement: 'right',
-    },
-    {
-      target: 'product-card',
-      title: 'Ürün kartı',
-      content: 'Fiyat, beden seçimi ve sepete ekleme — gerçek mağaza deneyimine benzer bir önizleme.',
-      placement: 'bottom',
-    },
-    {
-      target: 'product-reviews',
-      title: 'Yorumlar',
-      content: 'Yorumların üzerine gelince sahtelik skoru görünür; şüpheli olanlar kırmızı ile işaretlenir.',
-      placement: 'top',
-    },
-  ],
-  '/reviews': [
-    {
-      target: 'nav-reviews',
-      title: 'Yorum Analizi',
-      content: 'Tüm ürün yorumlarını filtreleyip AI ile detay analizi yapabileceğiniz modül.',
-      placement: 'right',
-    },
-    {
-      target: 'reviews-filters',
-      title: 'Filtreler',
-      content: 'Şüpheli / güvenli ve kategoriye göre listeyi daraltın.',
-      placement: 'bottom',
-    },
-    {
-      target: 'reviews-table',
-      title: 'Yorum tablosu',
-      content: 'Satıra tıklayın veya Detay ile Gemini destekli sentiment ve sahtelik analizini açın.',
       placement: 'top',
     },
   ],
@@ -132,9 +92,43 @@ export const tourStepsByRoute = {
       placement: 'bottom',
     },
     {
+      target: 'url-pool-toggle',
+      title: 'Toplu havuz paylaşımı',
+      content: 'Bu anahtar kapalıyken taramanız yalnızca size özel kalır; açıkken özet toplu havuzda listelenir.',
+      placement: 'top',
+    },
+    {
       target: 'url-empty-state',
       title: 'Sonuç alanı',
       content: 'Analiz sonrası özet metrikler, risk özeti ve kaynak yorum tablosu burada listelenir.',
+      placement: 'top',
+      optional: true,
+    },
+  ],
+  '/community-pool': [
+    {
+      target: 'nav-community-pool',
+      title: 'Ürün Havuzu',
+      content: 'Tüm kullanıcıların paylaştığı URL taramalarını burada görürsünüz.',
+      placement: 'right',
+    },
+    {
+      target: 'pool-stats',
+      title: 'Havuz özeti',
+      content: 'Paylaşılan, tavsiye edilen ve riskli ürün sayıları.',
+      placement: 'bottom',
+    },
+    {
+      target: 'pool-recommended',
+      title: 'Tavsiye edilen',
+      content: 'Düşük sahtelik skoru ve güvenilir yorum profili olan ürünler.',
+      placement: 'top',
+      optional: true,
+    },
+    {
+      target: 'pool-risky',
+      title: 'Riskli ürünler',
+      content: 'Yüksek sahtelik veya şüpheli yorum oranı tespit edilen paylaşımlar.',
       placement: 'top',
       optional: true,
     },

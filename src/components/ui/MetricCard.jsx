@@ -12,12 +12,12 @@ export default function MetricCard({ title, value, badge, badgeType, icon: Icon,
 
   return (
     <div
-      className="card p-5 animate-fade-in-up"
+      className="card p-6 md:p-8 animate-fade-in-up"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
-          {Icon && <Icon size={22} className="text-blue-600" />}
+      <div className="flex items-start justify-between mb-4">
+        <div className="icon-tile">
+          {Icon && <Icon size={22} strokeWidth={1.75} />}
         </div>
         {badge && (
           <span className={`badge ${badgeStyles[badgeType] || 'badge-neutral'}`}>
@@ -26,8 +26,8 @@ export default function MetricCard({ title, value, badge, badgeType, icon: Icon,
           </span>
         )}
       </div>
-      <p className="text-sm text-slate-500 font-medium mb-1">{title}</p>
-      <p className="text-2xl font-bold text-slate-900 tracking-tight">{value}</p>
+      <p className="font-tech mb-2 text-white/40">{title}</p>
+      <p className="font-display text-3xl font-light tracking-tight text-[var(--color-text)]">{value}</p>
     </div>
   );
 }

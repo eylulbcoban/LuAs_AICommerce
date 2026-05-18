@@ -15,10 +15,10 @@ import {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="glass rounded-xl px-4 py-2.5 shadow-lg border border-gray-200">
-      <p className="text-xs font-semibold text-slate-700 mb-1">{label}</p>
+    <div className="glass rounded-2xl px-4 py-2.5 shadow-lg border border-white/10">
+      <p className="font-tech mb-1 text-white/50">{label}</p>
       {payload.map((p, i) => (
-        <p key={i} className="text-xs text-slate-600">
+        <p key={i} className="text-xs text-white/70">
           <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ background: p.color }} />
           {p.name}: <span className="font-semibold">{p.value}</span>
         </p>
@@ -91,9 +91,15 @@ export default function Dashboard() {
   return (
     <div className="animate-fade-in">
       {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-sm text-slate-500 mt-1">AI Commerce Guard genel bakış paneli</p>
+      <div className="mb-8 page-header">
+        <p className="tech-label mb-3">
+          <span className="tech-label-dot" />
+          Genel bakış
+        </p>
+        <h1 className="text-4xl md:text-5xl">
+          <em>Dashboard</em> paneli
+        </h1>
+        <p className="text-sm mt-3 max-w-xl">AI Commerce Guard — sahte yorum, iade riski ve kampanya metrikleri.</p>
       </div>
 
       {/* Metric Cards */}
@@ -139,7 +145,7 @@ export default function Dashboard() {
           <h3 className="text-sm font-semibold text-slate-900 mb-4">Son 7 Günlük Sahte Yorum Trendi</h3>
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={fakeReviewTrend}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis dataKey="day" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip content={<CustomTooltip />} />
@@ -147,10 +153,10 @@ export default function Dashboard() {
                 type="monotone"
                 dataKey="count"
                 name="Sahte Yorum"
-                stroke="#3b82f6"
+                stroke="#10b981"
                 strokeWidth={2.5}
-                dot={{ r: 4, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }}
-                activeDot={{ r: 6, fill: '#2563eb' }}
+                dot={{ r: 4, fill: '#10b981', stroke: '#050505', strokeWidth: 2 }}
+                activeDot={{ r: 6, fill: '#34d399' }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -161,11 +167,11 @@ export default function Dashboard() {
           <h3 className="text-sm font-semibold text-slate-900 mb-4">Kategori Bazlı İade Riskleri</h3>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={categoryReturnRisks}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis dataKey="category" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip content={<CustomTooltip />} />
-              <Bar dataKey="risk" name="Risk %" radius={[8, 8, 0, 0]} fill="#f97316" />
+              <Bar dataKey="risk" name="Risk %" radius={[12, 12, 0, 0]} fill="#10b981" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -284,7 +290,7 @@ export default function Dashboard() {
                       <p className="text-[10px] font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded">⚠️ {p.factors[0]}</p>
                       <button 
                         className="btn btn-sm btn-outline text-xs px-3 py-1"
-                        onClick={() => navigate('/product')}
+                        onClick={() => navigate('/returns')}
                       >
                         <Eye size={12} className="mr-1" />
                         Detay

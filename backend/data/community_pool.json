@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "614a81bf-23a0-42bf-ab27-58de144c19e7",
+      "client_id": "f2cf5c60-aa28-42e9-a9ee-dafab75285f0",
+      "source_url": "https://www.trendyol.com/coherent/unisex-erkek-kadin-beyaz-yaka-losangeles-ozel-baskili-oversize-pamuklu-t-shirt-tisort-p-1108316012?boutiqueId=61&merchantId=1122936",
+      "source_url_norm": "https://www.trendyol.com/coherent/unisex-erkek-kadin-beyaz-yaka-losangeles-ozel-baskili-oversize-pamuklu-t-shirt-tisort-p-1108316012?boutiqueid=61&merchantid=1122936",
+      "scanned_at": "2026-05-18T12:52:11.655589+00:00",
+      "published": true,
+      "product": {
+        "title": "COHERENT Unisex Erkek/Kadın Beyaz Yaka LOSANGELES Özel Baskılı Oversize Pamuklu T-Shirt Tişört",
+        "external_source": "trendyol.com",
+        "external_product_id": "1108316012",
+        "price_cents": 19799,
+        "currency": "TRY",
+        "sku": "TRENDYOL-1108316012"
+      },
+      "summary": {
+        "total_reviews": 2,
+        "suspicious_count": 0,
+        "avg_fake_score": 10.0,
+        "risk_level": "low",
+        "risk_summary_tr": "📊 Özet: Ortalama sahtelik skoru %10.0 (düşük risk).\n\n📌 Yorumlar: 2 yorum üzerinde heuristik skorlama yapıldı; şüpheli eşik üzerinde yorum bulunmadı.\n\n💰 Ürün: COHERENT Unisex Erkek/Kadın Beyaz Yaka LOSANGELES Özel Baskılı Oversize Pamuklu T-Shirt Tişört — trendyol.com, fiyat: 197.99 TRY.\n\n💡 Not: Skorlar düşük risk bandında. Yine de kişisel ihtiyaçlarınıza uygunluğu kendiniz doğrulayın."
+      },
+      "pool_status": "recommended",
+      "suspicious_snippets": []
+    }
+  ]
+}

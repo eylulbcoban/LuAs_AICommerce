@@ -11,14 +11,14 @@ export default function Modal({ open, onClose, title, children, maxWidth = '600p
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+          <h2 className="font-display text-xl font-medium text-[var(--color-text)]">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
             aria-label="Kapat"
           >
-            <X size={18} className="text-slate-500" />
+            <X size={18} className="text-white/50" />
           </button>
         </div>
         {/* Body */}

@@ -48,12 +48,13 @@ export default function Campaigns() {
 
   return (
     <div className="animate-fade-in">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Kampanya Yönetimi</h1>
-          <p className="text-sm text-slate-500 mt-1">AI destekli akıllı kampanya motoru</p>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div className="page-header">
+          <p className="tech-label mb-3"><span className="tech-label-dot" />Pazarlama</p>
+          <h1 className="text-4xl md:text-5xl">Kampanya <em>motoru</em></h1>
+          <p className="text-sm mt-3">AI destekli segment ve mesaj yönetimi.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm(!showForm)} data-tour="campaigns-new">
+        <button className="btn btn-primary shrink-0" onClick={() => setShowForm(!showForm)} data-tour="campaigns-new">
           <Zap size={16} />
           Yeni Kampanya
         </button>

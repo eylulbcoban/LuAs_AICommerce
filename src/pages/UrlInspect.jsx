@@ -1,9 +1,18 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Globe, Search, Loader2, ShieldCheck, ShieldAlert, AlertTriangle,
-  ExternalLink, Tag, DollarSign, Star, BarChart3, Eye, ChevronDown, ChevronUp,
-  Sparkles, Info, CheckCircle2, XCircle,
+  ExternalLink, Tag, Star, BarChart3, Eye,
+  Sparkles, Info, CheckCircle2, XCircle, Users, Share2,
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import {
+  getClientId,
+  getPublishToPoolPreference,
+  setPublishToPoolPreference,
+  togglePoolPublish,
+  formatPoolStatus,
+} from '../services/communityPool';
 
 const ORIGIN_LABELS = {
   trendyol_html_embedded: 'Trendyol · HTML',
@@ -30,11 +39,42 @@ function formatSourceOrigin(origin) {
 }
 
 export default function UrlInspect() {
+  const { addToast } = useApp();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [expandedReview, setExpandedReview] = useState(null);
+  const [publishToPool, setPublishToPool] = useState(() => getPublishToPoolPreference());
+  const [poolToggling, setPoolToggling] = useState(false);
+
+  const handlePoolPreferenceChange = async (next) => {
+    setPublishToPool(next);
+    setPublishToPoolPreference(next);
+    if (!result?.product?.source_url) return;
+    setPoolToggling(true);
+    try {
+      await togglePoolPublish(result.product.source_url, next);
+      setResult((prev) => ({
+        ...prev,
+        pool: {
+          ...prev.pool,
+          published: next,
+          pool_status: prev.pool?.pool_status,
+        },
+      }));
+      addToast(
+        next ? 'Ürün toplu havuzda yayınlandı.' : 'Ürün toplu havuzdan kaldırıldı.',
+        next ? 'success' : 'info',
+      );
+    } catch (e) {
+      setPublishToPool(!next);
+      setPublishToPoolPreference(!next);
+      addToast(e.message || 'Havuz ayarı güncellenemedi.', 'error');
+    } finally {
+      setPoolToggling(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,7 +88,11 @@ export default function UrlInspect() {
       const resp = await fetch('/integrations/product/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: url.trim() }),
+        body: JSON.stringify({
+          url: url.trim(),
+          client_id: getClientId(),
+          publish_to_pool: publishToPool,
+        }),
       });
 
       const data = await resp.json();
@@ -82,9 +126,10 @@ export default function UrlInspect() {
   return (
     <div className="animate-fade-in">
       {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">URL Denetle</h1>
-        <p className="text-sm text-slate-500 mt-1">
+      <div className="mb-8 page-header">
+        <p className="tech-label mb-3"><span className="tech-label-dot" />Canlı denetim</p>
+        <h1 className="text-4xl md:text-5xl">URL <em>denetle</em></h1>
+        <p className="text-sm mt-3 max-w-2xl">
           Sunucu girdiğiniz URL&apos;yi ziyaret eder, yorumları sırayla çeker ve aynı metni aşağıda gösterir.
           Gemini yalnızca açıklama ve (doğrulanmış) alıntılar üretir; tablodaki yorum metnini değiştirmez.
         </p>
@@ -134,6 +179,45 @@ export default function UrlInspect() {
               )}
             </button>
           </div>
+
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 mt-4 p-4 rounded-2xl border border-white/10 bg-white/[0.02]"
+            data-tour="url-pool-toggle"
+          >
+            <div className="flex items-start gap-3">
+              <Share2 size={18} className="text-emerald-400 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-[var(--color-text)]">Toplu havuza paylaş</p>
+                <p className="text-xs text-white/45 mt-0.5 max-w-lg">
+                  Açıkken tarama özeti tüm kullanıcıların gördüğü ürün havuzunda listelenir.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={publishToPool}
+              disabled={loading || poolToggling}
+              onClick={() => handlePoolPreferenceChange(!publishToPool)}
+              className={`relative w-12 h-7 rounded-full transition-colors duration-300 shrink-0 ${
+                publishToPool ? 'bg-emerald-500' : 'bg-white/15'
+              }`}
+            >
+              <span
+                className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${
+                  publishToPool ? 'translate-x-5' : ''
+                }`}
+              />
+            </button>
+          </div>
+
+          <Link
+            to="/community-pool"
+            className="inline-flex items-center gap-2 mt-3 text-xs text-emerald-400/90 hover:text-emerald-300 transition-colors"
+          >
+            <Users size={14} />
+            Toplu ürün havuzunu görüntüle
+          </Link>
 
           {/* Demo hint */}
           <div className="flex items-start gap-2 mt-3 p-3 rounded-xl bg-blue-50 border border-blue-100">
@@ -189,6 +273,29 @@ export default function UrlInspect() {
       {/* Results */}
       {result && !loading && (
         <div className="space-y-4 stagger-children">
+
+          {result.pool && (
+            <div className="card p-4 flex flex-wrap items-center justify-between gap-3 animate-fade-in-up">
+              <div className="flex items-center gap-3">
+                <Users size={20} className="text-emerald-400" />
+                <div>
+                  <p className="text-sm font-medium">
+                    {result.pool.published
+                      ? 'Toplu havuzda yayında'
+                      : 'Toplu havuzda gizli'}
+                  </p>
+                  {result.pool.published && result.pool.pool_status && (
+                    <span className={`badge mt-1 ${formatPoolStatus(result.pool.pool_status).badge}`}>
+                      {formatPoolStatus(result.pool.pool_status).label}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <Link to="/community-pool" className="btn btn-sm btn-outline">
+                Havuzu aç
+              </Link>
+            </div>
+          )}
 
           {/* Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

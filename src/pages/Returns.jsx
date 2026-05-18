@@ -38,9 +38,10 @@ export default function Returns() {
 
   return (
     <div className="animate-fade-in">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">İade Risk Analizi</h1>
-        <p className="text-sm text-slate-500 mt-1">AI destekli iade tahmini ve risk azaltma önerileri</p>
+      <div className="mb-8 page-header">
+        <p className="tech-label mb-3"><span className="tech-label-dot" />Risk</p>
+        <h1 className="text-4xl md:text-5xl">İade <em>riski</em></h1>
+        <p className="text-sm mt-3">AI destekli iade tahmini ve azaltma önerileri.</p>
       </div>
 
       {/* Risk Summary Cards */}

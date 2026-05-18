@@ -9,17 +9,17 @@ const icons = {
 };
 
 const styles = {
-  success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-  error: 'bg-red-50 border-red-200 text-red-800',
-  warning: 'bg-amber-50 border-amber-200 text-amber-800',
-  info: 'bg-blue-50 border-blue-200 text-blue-800',
+  success: 'glass border-emerald-500/30 text-emerald-200',
+  error: 'glass border-red-400/30 text-red-200',
+  warning: 'glass border-amber-500/30 text-amber-200',
+  info: 'glass border-emerald-500/20 text-white/80',
 };
 
 const iconStyles = {
-  success: 'text-emerald-500',
-  error: 'text-red-500',
-  warning: 'text-amber-500',
-  info: 'text-blue-500',
+  success: 'text-emerald-400',
+  error: 'text-red-400',
+  warning: 'text-amber-400',
+  info: 'text-emerald-400',
 };
 
 export default function ToastContainer() {
@@ -34,7 +34,7 @@ export default function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-lg ${
+            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-lg backdrop-blur-md ${
               styles[toast.type] || styles.info
             } ${toast.exiting ? 'animate-toast-out' : 'animate-toast-in'}`}
             role="alert"
@@ -43,7 +43,7 @@ export default function ToastContainer() {
             <p className="text-sm font-medium flex-1">{toast.message}</p>
             <button
               onClick={() => removeToast(toast.id)}
-              className="shrink-0 p-0.5 rounded-md hover:bg-black/5 transition-colors"
+              className="shrink-0 p-0.5 rounded-full hover:bg-white/10 transition-colors"
               aria-label="Bildirimi kapat"
             >
               <X size={14} />

@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.product_import import router as product_router
+from .api.community_pool import router as community_router
 
 app = FastAPI(
     title="LuAs AI Commerce Guard",
@@ -35,6 +36,7 @@ app.add_middleware(
 
 # ── Router'lar ─────────────────────────────────────────────
 app.include_router(product_router, prefix="/integrations", tags=["Product Import"])
+app.include_router(community_router, prefix="/integrations", tags=["Community Pool"])
 
 
 # ── Health Check ───────────────────────────────────────────

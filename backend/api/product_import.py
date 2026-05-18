@@ -18,6 +18,7 @@ from ..scrapers.registry import scrape_product_url
 from ..analysis.scoring import score_reviews
 from ..analysis.risk_summary import _build_fallback_summary
 from ..analysis.gemini_reviews import run_gemini_review_pipeline
+from ..core.community_pool import upsert_scan
 
 router = APIRouter()
 
@@ -36,6 +37,15 @@ class ProductImportRequest(BaseModel):
                 "https://www.amazon.com.tr/dp/...",
             ]
         },
+    )
+    client_id: str | None = Field(
+        None,
+        max_length=64,
+        description="Anonim istemci kimliği (toplu havuz için)",
+    )
+    publish_to_pool: bool = Field(
+        True,
+        description="Tarama sonucu toplu havuzda yayınlansın mı",
     )
 
 
@@ -87,10 +97,17 @@ class SummaryInfo(BaseModel):
     site_rating_count: int | None = None
 
 
+class PoolPublishInfo(BaseModel):
+    published: bool = False
+    pool_entry_id: str | None = None
+    pool_status: str | None = None
+
+
 class ProductImportResponse(BaseModel):
     product: ProductInfo
     reviews: list[ReviewInfo]
     summary: SummaryInfo
+    pool: PoolPublishInfo = Field(default_factory=PoolPublishInfo)
 
 
 def _server_verified_snippets(scored_reviews: list[dict], max_n: int = 6, max_len: int = 220) -> list[str]:
@@ -242,7 +259,32 @@ async def import_product(body: ProductImportRequest):
         or int(gem.get("highlights_rejected_count") or 0) > 0
     )
 
-    # ── 6. Yanıt oluştur ──────────────────────────────────
+    # ── 6. Toplu havuz (isteğe bağlı) ─────────────────────
+    pool_info = PoolPublishInfo(published=False)
+    if body.client_id:
+        pool_entry = upsert_scan(
+            client_id=body.client_id,
+            publish_to_pool=body.publish_to_pool,
+            product={
+                **product_data,
+                "source_url": product_data.get("source_url", validated_url),
+            },
+            summary={
+                "total_reviews": total,
+                "suspicious_count": suspicious_count,
+                "avg_fake_score": avg_score,
+                "risk_level": risk_level,
+                "risk_summary_tr": risk_summary_tr,
+            },
+            reviews=scored_reviews,
+        )
+        pool_info = PoolPublishInfo(
+            published=bool(body.publish_to_pool and pool_entry),
+            pool_entry_id=pool_entry.get("id") if pool_entry else None,
+            pool_status=pool_entry.get("pool_status") if pool_entry else None,
+        )
+
+    # ── 7. Yanıt oluştur ──────────────────────────────────
 
     return ProductImportResponse(
         product=ProductInfo(
@@ -293,4 +335,5 @@ async def import_product(body: ProductImportRequest):
             scraper_id=scrape_meta.get("scraper_id"),
             site_rating_count=scrape_meta.get("expected_rating_count"),
         ),
+        pool=pool_info,
     )
