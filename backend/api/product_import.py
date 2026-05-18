@@ -3,7 +3,7 @@ POST /integrations/product/import endpoint.
 
 İş akışı:
 1. URL doğrula (normalize + SSRF kontrol)
-2. Hostname'e göre scraper seç (Trendyol: /yorumlar + API sayfalama; diğer: genel)
+2. Kayıt defterinden site scraper'ı seç (Trendyol özel; diğer tüm hostlar genel)
 3. Yorumları çek — tabloda gösterilen metin yalnızca bu ham veridir (birebir)
 4. Heuristik risk özeti (sunucu; LLM değil)
 5. İsteğe bağlı Gemini: yalnızca tema + eğitim açıklaması; alıntılar sunucuda kaynak metinde doğrulanır
@@ -14,8 +14,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ..core.url_security import validate_url_input
-from ..scrapers.trendyol import scrape_trendyol
-from ..scrapers.generic import scrape_generic
+from ..scrapers.registry import scrape_product_url
 from ..analysis.scoring import score_reviews
 from ..analysis.risk_summary import _build_fallback_summary
 from ..analysis.gemini_reviews import run_gemini_review_pipeline
@@ -30,7 +29,13 @@ class ProductImportRequest(BaseModel):
         min_length=1,
         max_length=2600,
         description="Denetlenecek ürün sayfası URL'si",
-        json_schema_extra={"examples": ["https://www.trendyol.com/marka/urun-p-123456789"]},
+        json_schema_extra={
+            "examples": [
+                "https://www.trendyol.com/marka/urun-p-123456789",
+                "https://www.hepsiburada.com/urun/...",
+                "https://www.amazon.com.tr/dp/...",
+            ]
+        },
     )
 
 
@@ -78,6 +83,8 @@ class SummaryInfo(BaseModel):
     scrape_embedded_count: int | None = None
     scrape_gateway_count: int | None = None
     scrape_merged_count: int | None = None
+    scraper_id: str | None = None
+    site_rating_count: int | None = None
 
 
 class ProductImportResponse(BaseModel):
@@ -112,11 +119,6 @@ def _server_verified_snippets(scored_reviews: list[dict], max_n: int = 6, max_le
     return out
 
 
-def _is_trendyol(hostname: str) -> bool:
-    """Hostname'de trendyol.com geçiyor mu?"""
-    return "trendyol.com" in hostname.lower()
-
-
 @router.post(
     "/product/import",
     response_model=ProductImportResponse,
@@ -140,16 +142,12 @@ async def import_product(body: ProductImportRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    # ── 2. Hostname'e göre scraper seç ─────────────────────
     from urllib.parse import urlparse
     parsed = urlparse(validated_url)
     hostname = (parsed.hostname or "").lower()
 
     try:
-        if _is_trendyol(hostname):
-            scrape_result = await scrape_trendyol(validated_url)
-        else:
-            scrape_result = await scrape_generic(validated_url)
+        scrape_result = await scrape_product_url(validated_url)
     except ValueError as e:
         # Scraper seviyesindeki doğrulama hataları
         raise HTTPException(status_code=400, detail=str(e))
@@ -292,5 +290,7 @@ async def import_product(body: ProductImportRequest):
             scrape_embedded_count=scrape_meta.get("embedded_html_count"),
             scrape_gateway_count=scrape_meta.get("gateway_api_count"),
             scrape_merged_count=scrape_meta.get("merged_unique_count"),
+            scraper_id=scrape_meta.get("scraper_id"),
+            site_rating_count=scrape_meta.get("expected_rating_count"),
         ),
     )

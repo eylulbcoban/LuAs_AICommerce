@@ -6,13 +6,28 @@ import {
 } from 'lucide-react';
 
 const ORIGIN_LABELS = {
-  trendyol_html_review_images: 'Trendyol · HTML gömülü',
+  trendyol_html_embedded: 'Trendyol · HTML',
   trendyol_api_gateway: 'Trendyol · API',
   trendyol_api_santral: 'Trendyol · API (eski)',
   trendyol_html_next_data: 'Trendyol · Next',
-  generic_jsonld: 'Sayfa · JSON-LD',
-  generic_next_data: 'Sayfa · Next verisi',
 };
+
+function formatSourceOrigin(origin) {
+  if (!origin) return '—';
+  if (ORIGIN_LABELS[origin]) return ORIGIN_LABELS[origin];
+  const parts = origin.split('_');
+  const kind = parts[parts.length - 1] || origin;
+  const kindLabels = {
+    embedded: 'HTML gömülü',
+    script_json: 'Script JSON',
+    jsonld: 'JSON-LD',
+    reviews_tab: 'Yorum sekmesi',
+    page: 'Ürün sayfası',
+  };
+  const host = parts.slice(0, -1).join('.').replace(/_/g, '.');
+  const kindLabel = kindLabels[kind] || kind;
+  return host ? `${host} · ${kindLabel}` : kindLabel;
+}
 
 export default function UrlInspect() {
   const [url, setUrl] = useState('');
@@ -92,7 +107,7 @@ export default function UrlInspect() {
               <input
                 type="text"
                 className="input pl-10"
-                placeholder="https://www.trendyol.com/marka/urun-p-123456789"
+                placeholder="https://magaza.com/urun/... veya .../yorumlar"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 disabled={loading}
@@ -185,6 +200,12 @@ export default function UrlInspect() {
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Toplam Yorum</p>
               </div>
               <p className="text-2xl font-bold text-slate-900">{result.summary.total_reviews}</p>
+              {result.summary.site_rating_count != null &&
+                result.summary.site_rating_count > result.summary.total_reviews && (
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Sitede {result.summary.site_rating_count} değerlendirme (metinli: {result.summary.total_reviews})
+                </p>
+              )}
             </div>
 
             <div className="card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
@@ -236,6 +257,18 @@ export default function UrlInspect() {
                 <p className="text-xs font-semibold text-slate-500 mb-1">Ürün ID / SKU</p>
                 <p className="text-sm text-slate-600 font-mono">{result.product.sku}</p>
               </div>
+              {result.summary.scraper_id && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 mb-1">Scraper</p>
+                  <span className="badge badge-neutral text-xs">
+                    {result.summary.scraper_id === 'trendyol'
+                      ? 'Trendyol (özel)'
+                      : result.summary.scraper_id === 'n11'
+                      ? 'n11 (özel)'
+                      : 'Genel e-ticaret'}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -458,9 +491,7 @@ export default function UrlInspect() {
                       </td>
                       <td>
                         <span className="text-[10px] text-slate-600 leading-tight block max-w-[7rem]">
-                          {review.source_origin
-                            ? ORIGIN_LABELS[review.source_origin] || review.source_origin
-                            : '—'}
+                          {formatSourceOrigin(review.source_origin)}
                         </span>
                       </td>
                       <td>

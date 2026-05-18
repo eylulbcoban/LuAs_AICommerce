@@ -9,24 +9,43 @@ Trendyol ürün / yorum scraper.
 - İsteğe bağlı: storefront / eski santral API (JSON ve sıkı ayrıştırma).
 """
 
+import asyncio
 import json
 import re
 from urllib.parse import parse_qs, urlparse, urlunparse
 
-import httpx
 from bs4 import BeautifulSoup
 
-from ..core.config import (
-    HTTP_MAX_REDIRECTS,
-    USER_AGENT,
-)
+from ..core.config import USER_AGENT
 from ..core.url_security import assert_fetchable_url
+from .fetch import fetch_text
+from .review_extract import (
+    extract_embedded_review_arrays,
+    extract_reviews_from_api_payload,
+    merge_review_batches,
+    tag_origin,
+)
+
+try:
+    from curl_cffi import requests as curl_requests
+
+    _HAS_CURL_CFFI = True
+except ImportError:
+    curl_requests = None  # type: ignore[assignment,misc]
+    _HAS_CURL_CFFI = False
 
 # ── Trendyol Ürün ID Regex'leri ─────────────────────────────
 _PATH_PRODUCT_ID_RE = re.compile(r"[-/]p-(\d{6,})\b", re.IGNORECASE)
 _QUERY_CONTENT_ID_RE = re.compile(r"(\d{6,})")
 
-# ── Fiyat Regex ─────────────────────────────────────────────
+# ── Fiyat (SSR JSON — sayfadaki ilk TL regex'i değil) ───────
+_SELLING_PRICE_VALUE_RE = re.compile(
+    r'"sellingPrice"\s*:\s*\{\s*"value"\s*:\s*(\d+(?:\.\d+)?)',
+)
+_DISCOUNTED_PRICE_VALUE_RE = re.compile(
+    r'"discountedPrice"\s*:\s*\{\s*"value"\s*:\s*(\d+(?:\.\d+)?)',
+)
+_RATING_COUNT_RE = re.compile(r'"ratingCount"\s*:\s*(\d+)')
 _PRICE_TL_RE = re.compile(
     r"(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*(?:TL|₺)", re.IGNORECASE
 )
@@ -42,8 +61,6 @@ _REVIEW_READ_DETAILED = (
     "https://apigw.trendyol.com/discovery-storefront-trproductgw-service/"
     "api/review-read/product-reviews/detailed"
 )
-
-_MIN_REVIEW_LEN = 2
 
 _REVIEW_PAGE_SIZE = 20
 _MAX_GATEWAY_PAGES = 200
@@ -130,8 +147,26 @@ def _is_generic_trendyol_title(title: str) -> bool:
     return False
 
 
-def _parse_price(text: str) -> int | None:
-    match = _PRICE_TL_RE.search(text)
+def _try_price_value_to_cents(val: float) -> int:
+    """Trendyol SSR: value genelde tam TL (2799 → 2799 TL)."""
+    if val >= 100_000:
+        return int(val)
+    if val >= 1000 and float(val).is_integer():
+        return int(val * 100)
+    if val < 1000:
+        return int(val * 100)
+    return int(val * 100)
+
+
+def _extract_trendyol_price_cents(html: str) -> int | None:
+    for pattern in (_SELLING_PRICE_VALUE_RE, _DISCOUNTED_PRICE_VALUE_RE):
+        match = pattern.search(html)
+        if match:
+            try:
+                return _try_price_value_to_cents(float(match.group(1)))
+            except (ValueError, OverflowError):
+                continue
+    match = _PRICE_TL_RE.search(html)
     if not match:
         return None
     raw = match.group(1)
@@ -139,6 +174,51 @@ def _parse_price(text: str) -> int | None:
     try:
         return int(float(cleaned) * 100)
     except (ValueError, OverflowError):
+        return None
+
+
+def _extract_rating_count(html: str) -> int | None:
+    m = _RATING_COUNT_RE.search(html)
+    if m:
+        try:
+            return int(m.group(1))
+        except ValueError:
+            pass
+    return None
+
+
+def _clean_trendyol_title(title: str) -> str:
+    t = (title or "").strip()
+    for sep in (" - Fiyatı, Yorumları", " - Fiyatları, Yorumları", " | Trendyol"):
+        if sep in t:
+            t = t.split(sep)[0].strip()
+    return t or title
+
+
+def _curl_json_get(url: str, params: dict, referer: str) -> dict | None:
+    if not _HAS_CURL_CFFI:
+        return None
+    resp = curl_requests.get(
+        url,
+        params=params,
+        impersonate="chrome131",
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+            "Origin": "https://www.trendyol.com",
+            "Referer": referer,
+        },
+        timeout=45,
+    )
+    if resp.status_code != 200:
+        return None
+    ctype = resp.headers.get("content-type", "")
+    if "json" not in ctype.lower():
+        return None
+    try:
+        return resp.json()
+    except json.JSONDecodeError:
         return None
 
 
@@ -152,121 +232,7 @@ def _extract_title(soup: BeautifulSoup) -> str:
     return "Başlık bulunamadı"
 
 
-def _strict_trendyol_review_row(d: dict) -> dict | None:
-    """
-    Tek bir dict nesnesi Trendyol müşteri yorumu satırı mı?
-    Uydurma / UI metinlerini elemek için reviewId veya userFullName + comment şartı.
-    """
-    if not isinstance(d, dict):
-        return None
-
-    raw_comment = d.get("comment")
-    if not isinstance(raw_comment, str):
-        for k in ("reviewText", "reviewBody"):
-            v = d.get(k)
-            if isinstance(v, str):
-                raw_comment = v
-                break
-        else:
-            return None
-
-    text = raw_comment.strip()
-    if len(text) < _MIN_REVIEW_LEN:
-        return None
-
-    rid = d.get("reviewId")
-    if rid is None:
-        rid = d.get("review_id")
-    uname = d.get("userFullName")
-    has_identity = rid is not None or (isinstance(uname, str) and len(uname.strip()) > 0)
-    if not has_identity:
-        return None
-
-    rating = None
-    for k in ("rate", "rating", "score"):
-        v = d.get(k)
-        if isinstance(v, (int, float)):
-            rating = int(v)
-            break
-
-    out: dict = {"text": text}
-    if rating is not None:
-        out["rating"] = rating
-    if rid is not None:
-        out["review_id"] = str(rid)
-    return out
-
-
-def _strict_walk_reviews(obj: object, depth: int = 0, max_depth: int = 14) -> list[dict]:
-    """JSON içinde yalnızca Trendyol yorum satırlarını toplar."""
-    found: list[dict] = []
-    if depth > max_depth:
-        return found
-    if isinstance(obj, dict):
-        row = _strict_trendyol_review_row(obj)
-        if row:
-            found.append(row)
-        for v in obj.values():
-            found.extend(_strict_walk_reviews(v, depth + 1, max_depth))
-    elif isinstance(obj, list):
-        for item in obj:
-            found.extend(_strict_walk_reviews(item, depth + 1, max_depth))
-    return found
-
-
-def _extract_reviews_from_review_images_html(html: str) -> list[dict]:
-    """
-    MWeb SSR: \"reviewImages\":{\"content\":[...]} — yorum + görseller.
-    """
-    marker = '"reviewImages"'
-    idx = html.find(marker)
-    if idx == -1:
-        return []
-
-    cidx = html.find('"content"', idx)
-    if cidx == -1:
-        return []
-
-    lb = html.find("[", cidx)
-    if lb == -1:
-        return []
-
-    try:
-        data, _ = json.JSONDecoder().raw_decode(html, lb)
-    except json.JSONDecodeError:
-        return []
-
-    if not isinstance(data, list):
-        return []
-
-    out: list[dict] = []
-    seen: set[str] = set()
-    for item in data:
-        row = _strict_trendyol_review_row(item) if isinstance(item, dict) else None
-        if not row:
-            continue
-        rid = row.get("review_id")
-        dedupe = f"rid:{rid}" if rid else f"txt:{row['text'][:200]}"
-        if dedupe in seen:
-            continue
-        seen.add(dedupe)
-        out.append(row)
-    return out
-
-
-def _parse_next_data_reviews(soup: BeautifulSoup) -> list[dict]:
-    script_tag = soup.find("script", id="__NEXT_DATA__")
-    if not script_tag or not script_tag.string:
-        return []
-    try:
-        data = json.loads(script_tag.string)
-        return _strict_walk_reviews(data)
-    except (json.JSONDecodeError, RecursionError):
-        return []
-
-
 async def _fetch_reviews_product_gateway(
-    client: httpx.AsyncClient,
     content_id: str,
     merchant_id: int | None,
     boutique_id: int | None,
@@ -280,36 +246,30 @@ async def _fetch_reviews_product_gateway(
             "contentId": content_id,
             "page": page,
             "pageSize": page_size,
+            "culture": "tr-TR",
+            "countryCode": "TR",
         }
         if merchant_id is not None:
             params["merchantId"] = merchant_id
         if boutique_id is not None:
             params["boutiqueId"] = boutique_id
-        try:
-            resp = await client.get(
-                _REVIEW_READ_DETAILED,
-                params=params,
-                headers=_json_api_headers(referer=referer),
-            )
-            if resp.status_code != 200:
-                break
-            ctype = resp.headers.get("content-type", "")
-            if "json" not in ctype.lower():
-                break
-            data = resp.json()
-        except (httpx.HTTPError, json.JSONDecodeError):
+
+        data = await asyncio.to_thread(
+            _curl_json_get, _REVIEW_READ_DETAILED, params, referer
+        )
+        if not data:
             break
-        batch = _strict_walk_reviews(data)
-        if not batch:
+        raw_list = (data.get("result") or {}).get("reviews") or []
+        if not raw_list:
             break
+        batch = extract_reviews_from_api_payload(data, require_review_id=True)
         reviews.extend(batch)
-        if len(batch) < page_size:
+        if len(raw_list) < page_size:
             break
     return reviews
 
 
 async def _fetch_reviews_legacy_santral(
-    client: httpx.AsyncClient,
     content_id: str,
     referer: str,
     max_pages: int = _MAX_LEGACY_PAGES_PER_CHANNEL,
@@ -317,77 +277,32 @@ async def _fetch_reviews_legacy_santral(
     reviews: list[dict] = []
     for channel_id in (1, 9):
         for page in range(0, max_pages):
-            try:
-                resp = await client.get(
-                    _REVIEW_API_BASE,
-                    params={
-                        "contentId": content_id,
-                        "page": page,
-                        "order": "DESC",
-                        "orderBy": "Score",
-                        "channelId": channel_id,
-                    },
-                    headers=_json_api_headers(referer=referer),
-                )
-                if resp.status_code != 200:
-                    break
-                ctype = resp.headers.get("content-type", "")
-                if "json" not in ctype.lower():
-                    break
-                data = resp.json()
-            except (httpx.HTTPError, json.JSONDecodeError, KeyError):
+            params = {
+                "contentId": content_id,
+                "page": page,
+                "order": "DESC",
+                "orderBy": "Score",
+                "channelId": channel_id,
+            }
+            data = await asyncio.to_thread(
+                _curl_json_get, _REVIEW_API_BASE, params, referer
+            )
+            if not data:
                 break
-            batch = _strict_walk_reviews(data)
-            if not batch:
+            pr = (data.get("result") or {}).get("productReviews") or {}
+            raw_list = pr.get("content") if isinstance(pr, dict) else []
+            if not raw_list:
                 break
+            batch = extract_reviews_from_api_payload(data, require_review_id=True)
             reviews.extend(batch)
-            if len(batch) < _REVIEW_PAGE_SIZE:
+            page_size_legacy = pr.get("size") if isinstance(pr, dict) else 30
+            try:
+                size_n = int(page_size_legacy or 30)
+            except (TypeError, ValueError):
+                size_n = 30
+            if len(raw_list) < size_n:
                 break
     return reviews
-
-
-def _merge_review_batches(batches: list[list[dict]]) -> list[dict]:
-    """review_id öncelikli; yoksa tam metin ile tekilleştirme. İlk kaynak source_origin korunur."""
-    merged: dict[str, dict] = {}
-    order: list[str] = []
-
-    def _key(r: dict) -> str:
-        rid = r.get("review_id")
-        if rid:
-            return f"id:{rid}"
-        return f"t:{(r.get('text') or '').strip()}"
-
-    for batch in batches:
-        for r in batch:
-            txt = (r.get("text") or "").strip()
-            if len(txt) < _MIN_REVIEW_LEN:
-                continue
-            k = _key(r)
-            if k in merged:
-                continue
-            entry: dict = {"text": txt}
-            if r.get("rating") is not None:
-                entry["rating"] = r["rating"]
-            if r.get("review_id"):
-                entry["review_id"] = r["review_id"]
-            so = r.get("source_origin")
-            if isinstance(so, str) and so.strip():
-                entry["source_origin"] = so.strip()
-            merged[k] = entry
-            order.append(k)
-    return [merged[k] for k in order]
-
-
-def _tag_origin(batch: list[dict], origin: str) -> list[dict]:
-    """Her satıra kaynak kanal etiketi (birleştirmede ilk kazanır)."""
-    out: list[dict] = []
-    for r in batch:
-        if not isinstance(r, dict):
-            continue
-        x = dict(r)
-        x["source_origin"] = origin
-        out.append(x)
-    return out
 
 
 async def scrape_trendyol(url: str) -> dict:
@@ -407,90 +322,81 @@ async def scrape_trendyol(url: str) -> dict:
     merchant_id = _query_positive_int(url, "merchantId")
     boutique_id = _query_positive_int(url, "boutiqueId")
 
-    async with httpx.AsyncClient(
-        timeout=httpx.Timeout(45.0, connect=15.0),
-        follow_redirects=True,
-        max_redirects=HTTP_MAX_REDIRECTS,
-    ) as client:
-        resp = await client.get(url, headers=_browser_headers())
-        final_url = str(resp.url)
-        assert_fetchable_url(final_url)
-
-        if resp.status_code >= 400:
-            raise ValueError(
-                f"Trendyol sayfası indirilemedi (HTTP {resp.status_code}). "
-                "Sayfa kaldırılmış veya erişim engellenmiş olabilir."
-            )
-
-        html_primary = resp.text
-        soup = BeautifulSoup(html_primary, "html.parser")
-        title = _extract_title(soup)
-        price_cents = _parse_price(html_primary)
-
-        review_tab_url = _yorumlar_tab_url(final_url)
-        html_pages: list[str] = [html_primary]
-        if urlparse(review_tab_url).path.rstrip("/").lower() != urlparse(
-            final_url
-        ).path.rstrip("/").lower():
-            assert_fetchable_url(review_tab_url)
-            r2 = await client.get(
-                review_tab_url,
-                headers=_browser_headers(referer=final_url),
-            )
-            if r2.status_code < 400:
-                assert_fetchable_url(str(r2.url))
-                html_pages.append(r2.text)
-
-        embedded: list[dict] = []
-        for h in html_pages:
-            embedded.extend(_extract_reviews_from_review_images_html(h))
-
-        listing = _listing_url_without_yorumlar(final_url) or _listing_url_without_yorumlar(
-            url
-        )
-        if listing and _is_generic_trendyol_title(title):
-            try:
-                assert_fetchable_url(listing)
-                mresp = await client.get(listing, headers=_browser_headers(referer=final_url))
-                if mresp.status_code < 400:
-                    mfinal = str(mresp.url)
-                    assert_fetchable_url(mfinal)
-                    mhtml = mresp.text
-                    mt = _extract_title(BeautifulSoup(mhtml, "html.parser"))
-                    if not _is_generic_trendyol_title(mt):
-                        title = mt
-                    if price_cents is None:
-                        price_cents = _parse_price(mhtml)
-            except (httpx.HTTPError, ValueError):
-                pass
-
-        api_ref = review_tab_url if len(html_pages) > 1 else final_url
-        gw = await _fetch_reviews_product_gateway(
-            client, product_id, merchant_id, boutique_id, referer=api_ref
-        )
-        legacy = await _fetch_reviews_legacy_santral(client, product_id, referer=api_ref)
-
-        nd_batches: list[dict] = []
-        for h in html_pages:
-            nd_batches.extend(_parse_next_data_reviews(BeautifulSoup(h, "html.parser")))
-
-        reviews = _merge_review_batches(
-            [
-                _tag_origin(embedded, "trendyol_html_review_images"),
-                _tag_origin(gw, "trendyol_api_gateway"),
-                _tag_origin(legacy, "trendyol_api_santral"),
-                _tag_origin(nd_batches, "trendyol_html_next_data"),
-            ]
+    status, html_primary, final_url = await fetch_text(url)
+    assert_fetchable_url(final_url)
+    if status >= 400:
+        raise ValueError(
+            f"Trendyol sayfası indirilemedi (HTTP {status}). "
+            "Sayfa kaldırılmış veya erişim engellenmiş olabilir."
         )
 
-        scrape_meta = {
-            "embedded_html_count": len(embedded),
-            "gateway_api_count": len(gw),
-            "legacy_api_count": len(legacy),
-            "next_data_count": len(nd_batches),
-            "merged_unique_count": len(reviews),
-            "review_tab_fetched": len(html_pages) > 1,
-        }
+    soup = BeautifulSoup(html_primary, "html.parser")
+    title = _clean_trendyol_title(_extract_title(soup))
+    price_cents = _extract_trendyol_price_cents(html_primary)
+    expected_rating_count = _extract_rating_count(html_primary)
+
+    review_tab_url = _yorumlar_tab_url(final_url)
+    html_pages: list[str] = [html_primary]
+    if urlparse(review_tab_url).path.rstrip("/").lower() != urlparse(
+        final_url
+    ).path.rstrip("/").lower():
+        assert_fetchable_url(review_tab_url)
+        tab_status, tab_html, tab_final = await fetch_text(
+            review_tab_url, referer=final_url
+        )
+        if tab_status < 400:
+            assert_fetchable_url(tab_final)
+            html_pages.append(tab_html)
+
+    embedded: list[dict] = []
+    for h in html_pages:
+        embedded.extend(extract_embedded_review_arrays(h))
+
+    listing = _listing_url_without_yorumlar(final_url) or _listing_url_without_yorumlar(
+        url
+    )
+    if listing and _is_generic_trendyol_title(title):
+        try:
+            assert_fetchable_url(listing)
+            mstatus, mhtml, mfinal = await fetch_text(listing, referer=final_url)
+            if mstatus < 400:
+                assert_fetchable_url(mfinal)
+                mt = _clean_trendyol_title(
+                    _extract_title(BeautifulSoup(mhtml, "html.parser"))
+                )
+                if not _is_generic_trendyol_title(mt):
+                    title = mt
+                if price_cents is None:
+                    price_cents = _extract_trendyol_price_cents(mhtml)
+        except ValueError:
+            pass
+
+    api_ref = review_tab_url if len(html_pages) > 1 else final_url
+    gw = await _fetch_reviews_product_gateway(
+        product_id, merchant_id, boutique_id, referer=api_ref
+    )
+    legacy: list[dict] = []
+    if not gw:
+        legacy = await _fetch_reviews_legacy_santral(product_id, referer=api_ref)
+
+    batches = [
+        tag_origin(gw, "trendyol_api_gateway"),
+        tag_origin(legacy, "trendyol_api_santral"),
+    ]
+    if not gw and not legacy:
+        batches.append(tag_origin(embedded, "trendyol_html_embedded"))
+
+    reviews = merge_review_batches(batches)
+
+    scrape_meta = {
+        "embedded_html_count": len(embedded),
+        "gateway_api_count": len(gw),
+        "legacy_api_count": len(legacy),
+        "next_data_count": 0,
+        "merged_unique_count": len(reviews),
+        "expected_rating_count": expected_rating_count,
+        "review_tab_fetched": len(html_pages) > 1,
+    }
 
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
