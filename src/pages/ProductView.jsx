@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Star, ShieldCheck, ShieldAlert, ShoppingCart, Sparkles, X, ChevronRight } from 'lucide-react';
 import { mockReviews } from '../services/api';
+import { useTour } from '../context/TourContext';
 
 const productReviews = mockReviews.filter(r => r.productId === 'P001');
 
@@ -71,12 +72,14 @@ function ReviewCard({ review }) {
 export default function ProductView() {
   const [selectedSize, setSelectedSize] = useState('M');
   const [showPopup, setShowPopup] = useState(false);
+  const { active: tourActive } = useTour();
 
-  // Auto-show AI popup after 3 seconds
+  // Auto-show AI popup after 3 seconds (rehber turu sırasında bekle)
   useEffect(() => {
+    if (tourActive) return undefined;
     const timer = setTimeout(() => setShowPopup(true), 3000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [tourActive]);
 
   return (
     <div className="animate-fade-in max-w-4xl mx-auto">
@@ -87,7 +90,7 @@ export default function ProductView() {
       </div>
 
       {/* Product Card */}
-      <div className="card p-6 mb-6 animate-fade-in-up">
+      <div className="card p-6 mb-6 animate-fade-in-up" data-tour="product-card">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Product Image */}
           <div className="aspect-square rounded-2xl bg-white border border-gray-100 flex items-center justify-center overflow-hidden hover:shadow-lg transition-shadow">
@@ -140,7 +143,7 @@ export default function ProductView() {
       </div>
 
       {/* Reviews Section */}
-      <div className="card p-6 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+      <div className="card p-6 animate-fade-in-up" style={{ animationDelay: '200ms' }} data-tour="product-reviews">
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-lg font-bold text-slate-900">Müşteri Yorumları</h3>
           <span className="badge badge-neutral">{productReviews.length} yorum</span>

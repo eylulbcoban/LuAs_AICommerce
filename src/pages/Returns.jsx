@@ -44,7 +44,7 @@ export default function Returns() {
       </div>
 
       {/* Risk Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 stagger-children">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 stagger-children" data-tour="returns-summary">
         <div className="card p-5 border-l-4 border-l-emerald-500">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
@@ -81,7 +81,7 @@ export default function Returns() {
       </div>
 
       {/* High Risk Table */}
-      <div className="card overflow-hidden mb-4 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+      <div className="card overflow-hidden mb-4 animate-fade-in-up" style={{ animationDelay: '200ms' }} data-tour="returns-table">
         <div className="px-5 py-4 border-b border-gray-100">
           <h3 className="text-sm font-semibold text-slate-900">Yüksek Riskli Ürünler</h3>
         </div>

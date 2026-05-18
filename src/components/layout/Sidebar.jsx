@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Menu,
   X,
+  GraduationCap,
 } from 'lucide-react';
+import { useTour } from '../../context/TourContext';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -21,8 +23,13 @@ const navItems = [
   { to: '/url-inspect', label: 'URL Denetle', icon: Globe },
 ];
 
+function navTourId(path) {
+  return `nav-${path.replace(/^\//, '')}`;
+}
+
 export default function Sidebar() {
   const { sidebarOpen, setSidebarOpen } = useApp();
+  const { startTour, resetAllTours } = useTour();
   const location = useLocation();
 
   return (
@@ -81,6 +88,7 @@ export default function Sidebar() {
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
+                    data-tour={navTourId(item.to)}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
@@ -101,8 +109,20 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="px-6 py-5 border-t border-white/10">
-          <div className="flex items-center gap-3">
+        <div className="px-4 py-5 border-t border-white/10 space-y-3">
+          <button
+            type="button"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+            onClick={() => {
+              resetAllTours();
+              startTour(location.pathname, { force: true });
+              setSidebarOpen(false);
+            }}
+          >
+            <GraduationCap size={16} />
+            Tüm rehberleri sıfırla
+          </button>
+          <div className="flex items-center gap-3 px-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white text-xs font-bold">
               AI
             </div>

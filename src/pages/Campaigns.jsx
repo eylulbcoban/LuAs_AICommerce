@@ -53,7 +53,7 @@ export default function Campaigns() {
           <h1 className="text-2xl font-bold text-slate-900">Kampanya Yönetimi</h1>
           <p className="text-sm text-slate-500 mt-1">AI destekli akıllı kampanya motoru</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
+        <button className="btn btn-primary" onClick={() => setShowForm(!showForm)} data-tour="campaigns-new">
           <Zap size={16} />
           Yeni Kampanya
         </button>
@@ -146,7 +146,7 @@ export default function Campaigns() {
       )}
 
       {/* AI Suggestions */}
-      <div className="card p-5 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+      <div className="card p-5 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }} data-tour="campaigns-suggestions">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles size={18} className="text-purple-500" />
           <h3 className="text-sm font-semibold text-slate-900">AI Kampanya Önerileri</h3>
@@ -174,7 +174,7 @@ export default function Campaigns() {
       </div>
 
       {/* Active Campaigns Grid */}
-      <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+      <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }} data-tour="campaigns-active">
         <h3 className="text-sm font-semibold text-slate-900 mb-4">Aktif Kampanyalar</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {campaigns.map(c => (

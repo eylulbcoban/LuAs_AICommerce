@@ -1,7 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { TourProvider } from './context/TourContext';
 import Sidebar from './components/layout/Sidebar';
 import ToastContainer from './components/layout/ToastContainer';
+import GuidedTour from './components/tour/GuidedTour';
+import TourHelpButton from './components/tour/TourHelpButton';
 import Dashboard from './pages/Dashboard';
 import ProductView from './pages/ProductView';
 import Reviews from './pages/Reviews';
@@ -13,6 +16,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AppProvider>
+        <TourProvider>
         <div className="flex min-h-screen bg-[var(--color-bg)]">
           <Sidebar />
           <main className="main-content">
@@ -27,7 +31,10 @@ export default function App() {
             </Routes>
           </main>
           <ToastContainer />
+          <GuidedTour />
+          <TourHelpButton />
         </div>
+        </TourProvider>
       </AppProvider>
     </BrowserRouter>
   );

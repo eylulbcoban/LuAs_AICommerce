@@ -91,7 +91,7 @@ export default function UrlInspect() {
       </div>
 
       {/* URL Input Card */}
-      <div className="card overflow-hidden mb-6 animate-fade-in-up">
+      <div className="card overflow-hidden mb-6 animate-fade-in-up" data-tour="url-input-form">
         <div className="gradient-primary px-6 py-4">
           <div className="flex items-center gap-2 text-white">
             <Globe size={20} />
@@ -566,7 +566,7 @@ export default function UrlInspect() {
 
       {/* Empty State */}
       {!result && !loading && !error && (
-        <div className="card p-12 text-center animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+        <div className="card p-12 text-center animate-fade-in-up" style={{ animationDelay: '100ms' }} data-tour="url-empty-state">
           <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4 animate-float">
             <Globe size={28} className="text-white" />
           </div>

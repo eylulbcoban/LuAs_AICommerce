@@ -97,7 +97,7 @@ export default function Dashboard() {
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 stagger-children">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 stagger-children" data-tour="dashboard-metrics">
         <MetricCard
           title="Tespit Edilen Sahte Yorum"
           value="1,247"
@@ -133,7 +133,7 @@ export default function Dashboard() {
       </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4" data-tour="dashboard-charts">
         {/* Line Chart */}
         <div className="card p-5 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
           <h3 className="text-sm font-semibold text-slate-900 mb-4">Son 7 Günlük Sahte Yorum Trendi</h3>
@@ -209,7 +209,7 @@ export default function Dashboard() {
       {/* Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* High Risk Products */}
-        <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '440ms' }}>
+        <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '440ms' }} data-tour="dashboard-risk-products">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">Yüksek Riskli Ürünler (Top 10)</h3>
             <span className="text-xs text-slate-500">{highRiskProducts.length} Ürün</span>
@@ -298,7 +298,7 @@ export default function Dashboard() {
         </div>
 
         {/* Recent Suspicious Reviews */}
-        <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '500ms' }}>
+        <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '500ms' }} data-tour="dashboard-suspicious">
           <div className="px-5 py-4 border-b border-gray-100">
             <h3 className="text-sm font-semibold text-slate-900">Son Şüpheli Yorumlar</h3>
           </div>

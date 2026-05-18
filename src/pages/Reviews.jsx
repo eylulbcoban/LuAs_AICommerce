@@ -48,7 +48,7 @@ export default function Reviews() {
       </div>
 
       {/* Filters */}
-      <div className="card p-4 mb-4 animate-fade-in-up">
+      <div className="card p-4 mb-4 animate-fade-in-up" data-tour="reviews-filters">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <Filter size={16} className="text-slate-400" />
@@ -80,7 +80,7 @@ export default function Reviews() {
       </div>
 
       {/* Reviews Table */}
-      <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+      <div className="card overflow-hidden animate-fade-in-up" style={{ animationDelay: '100ms' }} data-tour="reviews-table">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
