@@ -6,12 +6,12 @@ import {
   Megaphone,
   Globe,
   Users,
-  Command,
   Menu,
   X,
   GraduationCap,
 } from 'lucide-react';
 import { useTour } from '../../context/TourContext';
+import GuardLogo from '../brand/GuardLogo';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -58,8 +58,8 @@ export default function Sidebar() {
 
         <div className="px-6 pt-8 pb-6">
           <div className="flex items-center gap-3">
-            <div className="logo-icon-box shrink-0">
-              <Command size={20} strokeWidth={2.5} />
+            <div className="logo-icon-box shrink-0" aria-hidden="true">
+              <GuardLogo size={22} />
             </div>
             <div>
               <h1 className="font-display text-lg font-medium text-[var(--color-text)] tracking-tight leading-none">
