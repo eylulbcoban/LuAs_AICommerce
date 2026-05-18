@@ -1,16 +1,7 @@
-# React + Vite
+E ticarette güven, yalnızca ürün fotoğrafıyla değil, yorumların tutarlılığıyla da ölçülür. LuAs AI Commerce Guard , tek bir ürün URL’siyle süreci baştan sona tek ekranda topluyor. Bağlantınızı güvenli bir kanaldan tarayıp yorumları sırayla çekiyoruz; tablodaki metinler kaynakla uyumlu şekilde gösteriliyor. Sistem, tekrarlayan kalıplar ve şüpheli sinyaller üzerinden sahte olma skoru üretiyor ve düşük / orta / yüksek risk çerçevesinde özetliyor. Kendi taramalarınız için dashboard, toplulukla paylaşım için ürün havuzu, hesapla giriş ve kayıt, isteğe bağlı Gemini ile eğitici özetler ve doğrulanmış alıntılar. Ürün URL’si girin; yorum güvenini net görü.
+LuAs AI Commerce Guard, e ticaret ürün sayfalarını sunucu tarafında işleyen bir demo / eğitim odaklı güven analiz konsoludur. Ön yüz React + Vite ile çalışır; geliştirme sırasında /integrations istekleri FastAPI backend’e proxy edilir. Backend REST API sunar: örneğin ürün içe aktarma (POST /integrations/product/import), toplu havuz listesi ve yayın anahtarı (GET/PATCH …/community/pool), kimlik için /integrations/auth altında kayıt, giriş ve Bearer JWT ile me uçları yer alır.
+URL denetle akışında kullanıcı yalnızca bağlantı gönderir; SSRF ve URL güvenlik katmanı hedef adresin politikaya uygunluğunu kontrol eder. Ardından siteye özel scraper veya genel scraper ile ürün meta verisi ve yorum listesi çekilir; yorum metinleri istemciye tabloda kaynakla uyumlu biçimde aktarılır. Sunucu tarafında kural tabanlı skorlama (ör. tekrar, uzunluk, şüphe sinyalleri) ile sahte olma skoru ve risk seviyesi üretilir; risk özeti heuristiktir ve yapay zekânın tabloyu uydurarak doldurmadığı vurgulanır. İsteğe bağlı Gemini API entegrasyonunda model çıktısı, sunucuda birebir metin aramasıyla doğrulanabilen alıntılar ve tema/eğitici özetle sınırlı kalır.
+Toplu ürün havuzu, tarama özetlerinin (ör. şüpheli oranı, güven skoru) JSON tabanlı bir depoda tutulup istemci kimliği ve yayın (publish) bayrağıyla yönetilmesine dayanır. Kimlik tarafında kullanıcılar SQLite ile saklanır; şifreler bcrypt ile özetlenir, oturum JWT ile taşınır. Dashboard, mock veriler yerine tarayıcıda kullanıcıya özel tarama geçmişi (localStorage) üzerinden grafik ve listeler üretir; havuz paylaşımı veya kaldırma istemciden ilgili API’ye yönlendirilir.
+Önemli teknik ve hukuki not: Canlı sitelerden otomatik veri çekimi, ilgili sitenin kullanım şartları ve KVKK / GDPR açısından risk oluşturabilir; proje bu yüzden eğitim ve kanıt konsepti olarak konumlanır. Üretimde rate limiting, günlükleme, onaylı veri kaynakları ve uyumluluk süreçleri ayrıca tasarlanmalıdır.
+bu mimari üzerinde uçtan uca bir kullanım örneğidir: bağlantıdan başlayıp skorlanmış yorumlar, risk özeti ve isteğe bağlı havuz paylaşımına kadar tek akış.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
